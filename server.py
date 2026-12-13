@@ -21,10 +21,11 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-# Base folder where server.py, code.html, and model.pkl live
+# Base folder where server.py, pages/, static/, and model.pkl live
 BASE_DIR = Path(__file__).resolve().parent
 MODEL_PATH = BASE_DIR / "model.pkl"
-HTML_PATH = BASE_DIR / "code.html"
+PAGES_DIR = BASE_DIR / "pages"
+HTML_PATH = PAGES_DIR / "app.html"
 
 # Expected scikit-learn version printed in Colab notebook Step 12
 EXPECTED_SKLEARN_VERSION = "1.6.1"
@@ -186,18 +187,59 @@ def validate_inputs(req: DiagnoseRequest) -> None:
 # Create FastAPI app
 app = FastAPI(title="Bastion // SENTRY Cyber Prevention Advisor")
 
-# Serve local UI images from ./assets at /assets/*
+# Serve static assets (optimized WebP images, shared CSS/JS, vendored Lenis + GSAP)
+STATIC_DIR = BASE_DIR / "static"
+if STATIC_DIR.exists():
+    app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+# Serve legacy /assets/* if referenced anywhere
 ASSETS_DIR = BASE_DIR / "assets"
 if ASSETS_DIR.exists():
     app.mount("/assets", StaticFiles(directory=str(ASSETS_DIR)), name="assets")
 
 
+def _serve_page(filename: str) -> FileResponse:
+    """Return an HTML page from ./pages/ or a clean 404."""
+    path = PAGES_DIR / filename
+    if not path.exists():
+        raise HTTPException(status_code=404, detail=f"{filename} not found")
+    return FileResponse(path)
+
+
 @app.get("/")
 def serve_home():
-    """Serve the SENTRY Agent App webpage."""
-    if not HTML_PATH.exists():
-        raise HTTPException(status_code=404, detail="code.html not found")
-    return FileResponse(HTML_PATH)
+    """Serve the Bastion Home Showcase page."""
+    return _serve_page("index.html")
+
+
+@app.get("/about")
+def serve_about():
+    """Serve the About Bastion page."""
+    return _serve_page("about.html")
+
+
+@app.get("/gateway")
+def serve_gateway():
+    """Serve the SENTRY Agent Gateway page."""
+    return _serve_page("gateway.html")
+
+
+@app.get("/workflow")
+def serve_workflow():
+    """Serve the 5-Step Workflow Map page."""
+    return _serve_page("workflow.html")
+
+
+@app.get("/contact")
+def serve_contact():
+    """Serve the Contact page."""
+    return _serve_page("contact.html")
+
+
+@app.get("/app")
+def serve_app():
+    """Serve the live SENTRY Agent App (10-step stepper + model.pkl predictions)."""
+    return _serve_page("app.html")
 
 
 @app.get("/api/health")

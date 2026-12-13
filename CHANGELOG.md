@@ -1,23 +1,29 @@
 # CHANGELOG
 
-All changes below were **ADDED** on top of the original Bastion SENTRY Agent UI (`code.html`) and FastAPI backend (`server.py`). Nothing from the original design, colors, fonts, layout, HUD corner brackets, vertical stepper, gauge, shields, or existing animations was removed.
+All changes below were **ADDED** on top of the original Bastion design system (`stitch_animated_multi_page_showcase_website (3).zip`). Nothing from the original design, colors, fonts, layout, HUD corner brackets, vertical stepper, gauge, shields, or existing animations was removed.
 
-## Added — Part 1: Full 10-Feature Input Steps (Steps 06–10)
-- **Step 06 / 10 — Mitigation Method** (`mitigation`): uses the exact unique values from `cybersecurity_large_synthesized_data.csv` and `model.pkl`'s `OneHotEncoder` (`Block IP`, `Containment`, `Patch`, `Quarantine`, `Reset Credentials`), default `Patch`.
-- **Step 07 / 10 — Attack Severity** (`severity`): 1–10 Bastion-styled slider + quick segmented buttons, default `5`.
-- **Step 08 / 10 — Attack Duration** (`duration`): 1–300 min slider (exact dataset min/max), default `150`.
-- **Step 09 / 10 — Response Time** (`response`): 1–180 min slider (exact dataset min/max), default `90`.
-- **Step 10 / 10 — Attack Focus** (`attackFocus`): optional selector for `All 8 attacks (recommended)` or any single attack type.
-- **Optional UX & Honest Disclosure**: Steps 06–10 are clearly labeled `ADVANCED (OPTIONAL)` with the note: *"Advanced fields use dataset defaults if skipped. The dataset is synthetic, so these fields barely move the baseline risk."* The primary **Run Diagnosis** button stays enabled as soon as Steps 01–05 are completed. A second **Run Full 10-Step Diagnosis** button was added at the end of Step 10.
-- **Live Telemetry Sync**: HUD step counter updated to `STEP 01 / 10`–`STEP 10 / 10`, progress bar scales to 10 steps, and `#hero-profile-pills` displays the selected advanced parameters.
-- **Backend (`server.py`)**: Added numeric range validation (`severity` 1–10, `duration` 1–300, `response` 1–180) and `attackFocus` ranking (pins the selected attack first while still returning all 8 real model probabilities).
+## Phase 0 — `spec-driven-development`
+- Audited all 7 project skills in `.claude/skills/` and all 6 HTML pages from the design zip.
+- Created `SPEC.md` defining goals, routes, API contract, 10 model inputs, animation plan, performance budget, accessibility checklist, and test plan.
 
-## Added — Part 2: Enhancement-Layer Scroll Animations
-- Added CSS + vanilla `IntersectionObserver` reveal system gated under `.js-anim-ready` so content remains visible if JavaScript fails and honors `prefers-reduced-motion: reduce`.
-- Animates only `transform`, `opacity`, `clip-path`, and `filter` using `cubic-bezier(0.22, 1, 0.36, 1)` (`200ms–1100ms`), trigger-once:
-  - Headline clip-path line reveals (`.rv-clip`)
-  - Section/card fade + translateY reveals (`.rv-up`)
-  - Staggered option chips and shield cards (`.rv-chip`, `65–75ms` stagger)
-  - Inline SVG stroke draw-in (`.rv-svg`)
-  - Gauge number count-up animation when `#hero-summary-card` enters view
-  - Existing parallax, scan sequence, shield locking, confetti, 80% success state, run history, and `/api/diagnose` wiring preserved untouched.
+## Phase 1 — `performance-optimization`, `frontend-ui-engineering`
+- Built unified multi-page site served by FastAPI (`pages/index.html`, `pages/about.html`, `pages/gateway.html`, `pages/workflow.html`, `pages/contact.html`, `pages/app.html`) with working routes: `/`, `/about`, `/gateway`, `/workflow`, `/contact`, `/app`.
+- Extracted the 916 KB embedded base64 hero image from `01_home_hero_desktop/code.html` into `/static/img/hero-sentry.webp` (`75.7 KB`, **91.7% smaller**).
+- Reduced `pages/index.html` from **`1,278,814 B` → `55,695 B`** (**95.6% smaller**).
+- Optimized all 7 other zip artworks into WebP inside `/static/img/`, set `width`/`height`, `loading="lazy" decoding="async"` below the fold, and `<link rel="preload" as="image">` + `fetchpriority="high"` on the hero image.
+- Replaced invented copy (`Credential Stuffing` → `Brute Force`, `Student / Freelancer` → `Employee`, `hello@bastion-sentry.dev` → `TODO: team-email@example.com`, `MON–SAT // 09:00–19:00 UTC` → `TODO: Team Hours`, `[STREAMLIT APP URL]` → `/app`).
+
+## Phase 2 — FastAPI Model Integration (`server.py` + `/app`)
+- Kept `server.py` beginner-readable and commented; loads `model.pkl` with `scikit-learn==1.6.1`.
+- Wired `POST /api/diagnose` with real `predict_proba()` for all 8 attacks, `baselineRisk` mean, `+0.20` expert boost ranking, numeric validation (`400` on out-of-range/invalid values), and `attackFocus` pinning.
+- Added Steps 06–10 (`ADVANCED (OPTIONAL)`) to `/app` using real dataset categories and min/max ranges (`mitigation_method`, `attack_severity` `1–10`, `attack_duration_min` `1–300`, `response_time_min` `1–180`, `attackFocus`).
+- Wired Run Diagnosis & Re-run buttons to `await window.SENTRY_runDiagnosis()` first, with a visible `BACKEND OFFLINE – DEMO DATA` alert banner if `/api/diagnose` is unreachable.
+
+## Phase 3 — `frontend-design`, `taste-skill`, `accessibility-engineering`
+- Vendored `lenis.min.js`, `gsap.min.js`, and `ScrollTrigger.min.js` locally in `/static/vendor/` (no CDN dependency during the demo).
+- Added shared `/static/css/bastion.css` and `/static/js/bastion-motion.js`:
+  - Cross-page View Transitions (`@view-transition { navigation: auto; }`)
+  - Scrubbed top scroll progress indicator
+  - Lenis smooth scroll synced with GSAP `ScrollTrigger`
+  - Clip-path headline reveals, fade+translateY section reveals, staggered chips/shields, scrubbed SVG stroke draw-in, hero artwork parallax, magnetic/pressed pill CTAs
+  - Full `prefers-reduced-motion: reduce` support, JS-disabled visibility safety (`.js-anim-ready`), keyboard `:focus-visible` rings, `44px` mobile touch targets, and `aria-live="polite"` on dynamic results.

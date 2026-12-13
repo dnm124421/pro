@@ -1,0 +1,1084 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bastion — Stay Ahead of the Attack</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#39FF6A',
+        'on-primary': '#050B07',
+        'secondary': '#C6F432',
+        'on-secondary': '#050B07',
+        'tertiary': '#FFB27A',
+        'on-tertiary': '#050B07',
+        'mid-green': '#1F7A3A',
+        'on-mid-green': '#FFFFFF',
+        'surface': '#050B07',
+        'on-surface': '#E8E8C6',
+        'surface-container-low': '#0B1F14',
+        'on-surface-container-low': '#E8E8C6',
+        'surface-container': '#151E14',
+        'on-surface-container': '#DBE6D5',
+        'surface-container-high': '#252525',
+        'on-surface-container-high': '#E8E8C6',
+        'surface-cream': '#E8E8C6',
+        'on-surface-cream': '#151E14',
+        'olive': '#474744',
+        'on-olive': '#E8E8C6',
+        'outline': '#536152',
+        'outline-variant': '#253425',
+        'error': '#FF5449',
+        'on-error': '#050B07',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'section-lg': '96px',
+        'page-margin': '40px',
+        'page-margin-mobile': '16px',
+      },
+      fontFamily: {
+        'display': ['"Anton"', 'sans-serif'],
+        'headline': ['"Anton"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Space Grotesk"', 'sans-serif'],
+        'label': ['"JetBrains Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['88px', { lineHeight: '84px', letterSpacing: '-1px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg': ['64px', { lineHeight: '62px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['30px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['44px', { lineHeight: '46px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.75px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'micro': '200ms',
+        'reveal': '800ms',
+        'draw-svg': '1200ms',
+        'portal': '1000ms',
+      },
+      transitionDelay: {
+        'micro': '0ms',
+        'reveal': '0ms',
+        'draw-svg': '0ms',
+        'portal': '0ms',
+      },
+      transitionTimingFunction: {
+        'micro': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'reveal': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'draw-svg': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'portal': 'cubic-bezier(0.87, 0, 0.13, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Caveat:wght@600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Space+Grotesk:wght@400;600;700&amp;family=Syne:ital,wght@0,700;1,700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .font-accent { font-family: 'Syne', sans-serif; }
+    .font-hand { font-family: 'Caveat', cursive; }
+    @keyframes float-mascot { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-14px) rotate(2deg); } }
+    @keyframes pulse-ring { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.04); opacity: 1; } }
+    @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes orbit-a { 0%, 100% { transform: translate(0px, 0px); } 50% { transform: translate(8px, -10px); } }
+    @keyframes orbit-b { 0%, 100% { transform: translate(0px, 0px); } 50% { transform: translate(-10px, 8px); } }
+    @keyframes marquee-scroll { 0% { transform: translateX(0%); } 100% { transform: translateX(-50%); } }
+    @keyframes ribbon-drift { 0%, 100% { transform: translateX(-2%) rotate(-6deg); } 50% { transform: translateX(3%) rotate(-4deg); } }
+    .anim-float { animation: float-mascot 3.6s ease-in-out infinite; }
+    .anim-pulse-ring { animation: pulse-ring 3.2s ease-in-out infinite; }
+    .anim-spin-slow { animation: spin-slow 40s linear infinite; }
+    .anim-orbit-a { animation: orbit-a 4.2s ease-in-out infinite; }
+    .anim-orbit-b { animation: orbit-b 5.1s ease-in-out infinite; }
+    .anim-marquee { display: flex; width: max-content; animation: marquee-scroll 22s linear infinite; }
+    .anim-ribbon { animation: ribbon-drift 8s ease-in-out infinite; }
+    .text-outline-lime { color: transparent; -webkit-text-stroke: 1.5px rgba(198, 244, 50, 0.22); }
+    @keyframes tape-drift-a { 0%, 100% { transform: rotate(-18deg) translateX(0px); } 50% { transform: rotate(-17deg) translateX(18px); } }
+    @keyframes tape-drift-b { 0%, 100% { transform: rotate(14deg) translateX(0px); } 50% { transform: rotate(15deg) translateX(-18px); } }
+    .anim-tape-a { animation: tape-drift-a 9s ease-in-out infinite; }
+    .anim-tape-b { animation: tape-drift-b 11s ease-in-out infinite; }
+    .letter-glitch { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; z-index: 0; }
+    .letter-glitch-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+    .reveal-up { opacity: 0; transform: translateY(28px); transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+    .reveal-up.is-visible { opacity: 1; transform: translateY(0); }
+    @media (prefers-reduced-motion: reduce) {
+      .anim-float, .anim-pulse-ring, .anim-spin-slow, .anim-orbit-a, .anim-orbit-b, .anim-marquee, .anim-ribbon, .anim-tape-a, .anim-tape-b { animation: none !important; }
+      .reveal-up { opacity: 1 !important; transform: none !important; transition: none !important; }
+    }
+  </style>
+  <link rel="preload" as="image" href="/static/img/hero-sentry.webp" fetchpriority="high">
+  <link rel="stylesheet" href="/static/css/bastion.css">
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-secondary selection:text-on-secondary">
+
+  <!-- Portal Transition Overlay -->
+  <div id="portal-overlay" hidden class="fixed inset-0 z-50 flex items-center justify-center bg-surface">
+    <div class="text-center flex flex-col items-center gap-4 px-6">
+      <div class="w-20 h-20 rounded-full border-2 border-primary flex items-center justify-center animate-ping">
+        <span class="material-symbols-outlined text-primary text-3xl">shield</span>
+      </div>
+      <p class="font-headline text-headline-lg text-primary uppercase">INITIALIZING SENTRY GATEWAY...</p>
+      <p class="font-label text-label-md text-on-surface">CONNECTING TO STREAMLIT AGENT APP</p>
+    </div>
+  </div>
+
+  <!-- Shared Navigation Shell -->
+  <header class="sticky top-0 z-40 px-page-margin pt-4 pb-2 bg-surface/90">
+    <nav aria-label="Primary" class="max-w-[1360px] mx-auto flex items-center justify-between rounded-full border border-outline bg-surface-container-low px-6 py-3">
+      <a href="/" class="flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-primary">
+        <span class="w-3 h-3 rounded-full bg-primary inline-block"></span>
+        <span class="font-headline text-title-lg tracking-wider text-on-surface uppercase">BASTION</span>
+        <span class="font-label text-label-sm text-primary hidden sm:inline">// TRIGON 2.0</span>
+      </a>
+      <ul class="flex items-center gap-8">
+        <li><a href="/" class="font-label text-label-md uppercase text-secondary border-b-2 border-secondary pb-1">Home</a></li>
+        <li><a href="/about" class="font-label text-label-md uppercase text-on-surface hover:text-primary transition-colors duration-micro">About</a></li>
+        <li><a href="/gateway" class="font-label text-label-md uppercase text-on-surface hover:text-primary transition-colors duration-micro">Agent</a></li>
+        <li><a href="/workflow" class="font-label text-label-md uppercase text-on-surface hover:text-primary transition-colors duration-micro">Map</a></li>
+        <li><a href="/contact" class="font-label text-label-md uppercase text-on-surface hover:text-primary transition-colors duration-micro">Contact</a></li>
+      </ul>
+      <a href="/gateway" data-portal-trigger class="inline-flex items-center gap-2 rounded-full bg-secondary text-on-secondary px-5 py-2.5 font-label text-label-md uppercase tracking-wider transition-transform duration-micro hover:scale-105 focus-visible:outline-2 focus-visible:outline-primary">
+        <span>ENTER AGENT ↗</span>
+      </a>
+    </nav>
+  </header>
+
+  <main class="min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- 01 // HERO SECTION (IMAGE A + IMAGE B TAPE-M80 + IMAGE C LAYOUT-NEXUS-FUTURE + LETTERGLITCH) -->
+    <section class="relative overflow-hidden px-page-margin pt-10 pb-24 max-w-[1360px] mx-auto">
+      <!-- Interactive WebGL2 LetterGlitch Background -->
+      <div id="letter-glitch-bg" class="letter-glitch" aria-hidden="true">
+        <canvas id="letter-glitch-canvas" class="letter-glitch-canvas"></canvas>
+      </div>
+
+      <!-- Blurred Lime/Green Glow Blobs (from LAYOUT-NEXUS-FUTURE) -->
+      <div aria-hidden="true" class="pointer-events-none absolute top-10 right-16 w-[440px] h-[440px] rounded-full bg-primary/20 blur-3xl"></div>
+      <div aria-hidden="true" class="pointer-events-none absolute -bottom-16 right-40 w-80 h-80 rounded-full bg-secondary/20 blur-3xl"></div>
+
+      <!-- Huge Faint Outlined Vertical Text at Right Edge (from LAYOUT-NEXUS-FUTURE) -->
+      <div aria-hidden="true" class="pointer-events-none hidden lg:flex items-center justify-center absolute -right-10 top-0 bottom-0 z-0 select-none">
+        <span class="font-headline text-[180px] leading-none tracking-tight uppercase text-outline-lime [writing-mode:vertical-rl] rotate-180">
+          BASTION
+        </span>
+      </div>
+
+      <!-- Diagonal Caution-Tape Strips with Depth of Field (from TAPE-M80, recolored to Bastion green/lime) -->
+      <div aria-hidden="true" class="anim-tape-a pointer-events-none absolute top-14 -right-24 w-[680px] py-2 bg-secondary/90 text-on-secondary border-y border-on-secondary z-[15] flex items-center gap-6 overflow-hidden whitespace-nowrap font-label text-label-sm uppercase tracking-widest shadow-lg">
+        <span>// SENTRY ACTIVE</span><span>▲</span><span>TOP 3 THREATS</span><span>▲</span><span>7 SHIELDS</span><span>▲</span><span>BASTION TRIGON 2.0</span><span>▲</span><span>STAY AHEAD</span>
+      </div>
+      <div aria-hidden="true" class="anim-tape-b pointer-events-none absolute bottom-12 -right-16 w-[620px] py-2.5 bg-primary/75 text-on-primary blur-[2px] z-[25] flex items-center gap-6 overflow-hidden whitespace-nowrap font-label text-label-sm uppercase tracking-widest">
+        <span>// PROTECTION UP TO 80%</span><span>▲</span><span>ML BASELINE + EXPERT BOOST</span><span>▲</span><span>SENTRY AI</span><span>▲</span><span>SECURITY ADVISOR</span>
+      </div>
+
+      <div class="grid grid-cols-12 gap-gutter-lg items-center relative z-10">
+        <!-- Left Copy Column (from LAYOUT-NEXUS-FUTURE) -->
+        <div class="col-span-12 lg:col-span-6 flex flex-col gap-6 z-20">
+          <div class="flex items-center gap-4">
+            <span class="font-label text-label-md text-primary uppercase">01 / 05 // CYBER PREVENTION</span>
+            <span class="h-px w-16 bg-outline"></span>
+            <span class="font-label text-label-sm text-on-surface/75">SINCE 2026</span>
+          </div>
+
+          <h1 class="font-headline text-display-xl uppercase text-on-surface text-balance">
+            STAY AHEAD<br>OF THE <span class="font-accent italic text-secondary">ATTACK</span><span class="text-primary">.</span>
+          </h1>
+
+          <p class="font-body text-body-lg text-on-surface-container max-w-prose text-pretty">
+            Know your top 3 threats. Tick 7 shields. Watch your risk drop. Meet <strong class="text-primary">SENTRY</strong>, the AI prevention advisor built for students, freelancers, and small teams without a security department.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <!-- COMPONENT: button-primary -->
+            <a href="/gateway" data-portal-trigger data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center gap-2 rounded-full bg-secondary text-on-secondary px-7 py-4 font-label text-label-lg uppercase tracking-wider transition-transform duration-micro ease-micro hover:scale-105 focus-visible:outline-2 focus-visible:outline-primary">
+              <span data-design-text-token="label-lg">ENTER AGENT ↗</span>
+            </a>
+
+            <!-- COMPONENT: button-secondary -->
+            <a href="/workflow" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center gap-2 rounded-full border border-outline bg-surface-container-low text-on-surface px-7 py-4 font-label text-label-lg uppercase tracking-wider transition-colors duration-micro hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-primary">
+              <span data-design-text-token="label-lg">See how it works</span>
+            </a>
+          </div>
+
+          <!-- Micro Icon & Meta Row -->
+          <div class="flex items-center gap-6 pt-4 border-t border-outline-variant">
+            <div class="flex items-center gap-2 font-label text-label-sm text-on-surface">
+              <span class="material-symbols-outlined text-primary text-lg">radar</span>
+              <span>8 ATTACKS SCORED</span>
+            </div>
+            <div class="flex items-center gap-2 font-label text-label-sm text-on-surface">
+              <span class="material-symbols-outlined text-secondary text-lg">shield</span>
+              <span>7 SHIELDS</span>
+            </div>
+            <div class="flex items-center gap-2 font-label text-label-sm text-on-surface">
+              <span class="material-symbols-outlined text-tertiary text-lg">trending_down</span>
+              <span>UP TO 80% PROTECTION</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Mascot & Loop Orbit Column -->
+        <div class="col-span-12 lg:col-span-6 relative flex items-center justify-center min-h-[520px]">
+          <!-- Pulsing Neon Circle [LOOP] -->
+          <div aria-hidden="true" class="anim-pulse-ring absolute w-80 h-80 rounded-full bg-primary/15 border border-primary/50"></div>
+
+          <!-- Smoothly Blended Hero Image -->
+          <div class="anim-float relative z-20 w-[440px] h-[500px] overflow-hidden" style="-webkit-mask-image: radial-gradient(ellipse 68% 72% at 50% 48%, #000 50%, transparent 95%); mask-image: radial-gradient(ellipse 68% 72% at 50% 48%, #000 50%, transparent 95%);">
+            <img src="/static/img/hero-sentry.webp" width="736" height="920" fetchpriority="high" decoding="async" alt="Hero visual blended into Bastion neon-green cyber aesthetic" class="w-full h-full object-cover object-top opacity-95">
+            <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-t from-surface via-transparent to-surface/40"></div>
+            <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-r from-surface/75 via-transparent to-surface/50"></div>
+          </div>
+
+          <!-- Orbiting Capability Chips [LOOP] -->
+          <div class="anim-orbit-a absolute top-8 left-4 z-30 rounded-full border border-primary bg-surface-container-low px-4 py-1.5 font-label text-label-md text-primary">
+            [TOP 3 THREATS]
+          </div>
+          <div class="anim-orbit-b absolute bottom-16 left-2 z-30 rounded-full border border-secondary bg-surface-container-low px-4 py-1.5 font-label text-label-md text-secondary">
+            [7 SHIELDS = 80%]
+          </div>
+
+          <!-- Right-Edge Vertical Meta Block (from LAYOUT-NEXUS-FUTURE) -->
+          <div class="hidden xl:flex flex-col items-end gap-2 absolute bottom-4 right-2 z-30 text-right">
+            <span class="font-label text-label-md text-secondary font-semibold">TRIGON 2.0</span>
+            <span class="h-px w-10 bg-outline"></span>
+            <span class="font-label text-label-sm text-on-surface/80 uppercase">SENTRY AI<br>ACTIVE NOW</span>
+            <span class="font-label text-label-sm text-primary">01 —— 05</span>
+          </div>
+
+          <!-- Handwritten Note + Arrow -->
+          <div class="hidden xl:flex flex-col items-end absolute -top-2 right-6 z-30">
+            <span class="font-hand text-title-lg text-tertiary rotate-3">Meet SENTRY!</span>
+            <svg width="48" height="28" viewBox="0 0 48 28" fill="none" aria-hidden="true">
+              <path d="M44 4 C30 6, 18 14, 6 24 M6 24 L14 23 M6 24 L8 16" stroke="#FFB27A" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INFINITE MARQUEE TICKER [LOOP] -->
+    <div class="bg-secondary text-on-secondary py-3 overflow-hidden border-y border-on-secondary">
+      <div class="anim-marquee font-headline text-title-lg uppercase tracking-wider">
+        <span class="mx-6">KNOW YOUR TOP 3 THREATS</span><span class="text-on-secondary">/</span>
+        <span class="mx-6">TICK 7 SHIELDS</span><span class="text-on-secondary">/</span>
+        <span class="mx-6">WATCH YOUR RISK DROP</span><span class="text-on-secondary">/</span>
+        <span class="mx-6">TRIGON 2.0 DOOMSDAY DATA HACKATHON</span><span class="text-on-secondary">/</span>
+        <span class="mx-6">KNOW YOUR TOP 3 THREATS</span><span class="text-on-secondary">/</span>
+        <span class="mx-6">TICK 7 SHIELDS</span><span class="text-on-secondary">/</span>
+        <span class="mx-6">WATCH YOUR RISK DROP</span><span class="text-on-secondary">/</span>
+        <span class="mx-6">TRIGON 2.0 DOOMSDAY DATA HACKATHON</span><span class="text-on-secondary">/</span>
+      </div>
+    </div>
+
+    <!-- 02 // SELECTED FEATURES (CREAM BAND) -->
+    <section class="bg-surface-cream text-on-surface-cream py-section px-page-margin">
+      <div class="max-w-[1360px] mx-auto flex flex-col gap-10">
+        <div class="flex items-center justify-between border-b border-outline pb-4">
+          <div class="flex items-center gap-4">
+            <span class="font-label text-label-md text-on-surface-cream">02 //</span>
+            <h2 class="font-headline text-headline-lg uppercase text-on-surface-cream">CORE CAPABILITIES</h2>
+          </div>
+          <a href="/workflow" class="font-label text-label-md uppercase text-on-surface-cream hover:underline">ALL WORKFLOW →</a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+          <!-- Feature 01 -->
+          <article class="reveal-up rounded-lg border border-outline bg-surface text-on-surface overflow-hidden flex flex-col h-full">
+            <div class="overflow-hidden h-52">
+              <img src="/static/img/step-02-field.webp" width="800" height="800" loading="lazy" decoding="async" alt="Radar highlighting top 3 cyber attack vectors" class="w-full h-full object-cover transition-transform duration-reveal hover:scale-105">
+            </div>
+            <div class="p-6 flex flex-col justify-between gap-4 flex-1">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-md text-primary">01 // DIAGNOSE</span>
+                <span class="font-label text-label-md text-secondary">+</span>
+              </div>
+              <h3 class="font-title text-title-lg text-on-surface">TOP 3 THREATS</h3>
+              <p class="font-body text-body-md text-on-surface-container">
+                Tell SENTRY your role, industry, asset, and security tool. Our ML baseline + expert boost ranks your top 3 attack risks.
+              </p>
+              <a href="/gateway" class="font-label text-label-md text-primary hover:underline pt-2">RUN DIAGNOSIS ↗</a>
+            </div>
+          </article>
+
+          <!-- Feature 02 -->
+          <article class="reveal-up rounded-lg border border-outline bg-surface text-on-surface overflow-hidden flex flex-col h-full">
+            <div class="overflow-hidden h-52">
+              <img src="/static/img/step-03-protect.webp" width="800" height="800" loading="lazy" decoding="async" alt="Seven glowing hexagonal security shields" class="w-full h-full object-cover transition-transform duration-reveal hover:scale-105">
+            </div>
+            <div class="p-6 flex flex-col justify-between gap-4 flex-1">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-md text-primary">02 // DEFEND</span>
+                <span class="font-label text-label-md text-secondary">+</span>
+              </div>
+              <h3 class="font-title text-title-lg text-on-surface">7 SIMPLE SHIELDS</h3>
+              <p class="font-body text-body-md text-on-surface-container">
+                Tick MFA, patching, EDR, firewall + VPN, 3-2-1 backups, phishing awareness, and a password manager at your own pace.
+              </p>
+              <a href="/gateway" class="font-label text-label-md text-primary hover:underline pt-2">EXPLORE SHIELDS ↗</a>
+            </div>
+          </article>
+
+          <!-- Feature 03 -->
+          <article class="reveal-up rounded-lg border border-outline bg-surface text-on-surface overflow-hidden flex flex-col h-full">
+            <div class="overflow-hidden h-52">
+              <img src="/static/img/step-05-tool.webp" width="800" height="800" loading="lazy" decoding="async" alt="Live risk meter dropping to 80 percent protection" class="w-full h-full object-cover transition-transform duration-reveal hover:scale-105">
+            </div>
+            <div class="p-6 flex flex-col justify-between gap-4 flex-1">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-md text-primary">03 // MEASURE</span>
+                <span class="font-label text-label-md text-secondary">+</span>
+              </div>
+              <h3 class="font-title text-title-lg text-on-surface">LIVE RISK DROP</h3>
+              <p class="font-body text-body-md text-on-surface-container">
+                Watch your Protection climb to 80% as shields lock in. Transparently powered by security best-practice heuristics.
+              </p>
+              <a href="/workflow" class="font-label text-label-md text-primary hover:underline pt-2">SEE THE MATH →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 // SERVICES / STATS BAND (DARK) -->
+    <section class="bg-surface-container-low py-section px-page-margin border-y border-outline">
+      <div class="max-w-[1360px] mx-auto grid grid-cols-1 md:grid-cols-3 gap-gutter-xl">
+        <div class="reveal-up flex flex-col gap-3 border-r border-outline-variant pr-6">
+          <span class="font-label text-label-md text-primary">01 // ML SCORING</span>
+          <p class="font-headline text-display-lg text-secondary tabular-nums">8</p>
+          <h3 class="font-title text-title-lg text-on-surface">ATTACK VECTORS</h3>
+          <p class="font-body text-body-md text-on-surface-container">
+            Scored against your profile starting from a ~50% baseline attack-success probability.
+          </p>
+        </div>
+        <div class="reveal-up flex flex-col gap-3 border-r border-outline-variant pr-6">
+          <span class="font-label text-label-md text-primary">02 // PRACTICAL HABITS</span>
+          <p class="font-headline text-display-lg text-primary tabular-nums">7</p>
+          <h3 class="font-title text-title-lg text-on-surface">CORE PRECAUTIONS</h3>
+          <p class="font-body text-body-md text-on-surface-container">
+            Zero enterprise jargon. Actionable steps any student or small business can apply today.
+          </p>
+        </div>
+        <div class="reveal-up flex flex-col gap-3">
+          <span class="font-label text-label-md text-primary">03 // HEURISTIC CAP</span>
+          <p class="font-headline text-display-lg text-on-surface tabular-nums">80%</p>
+          <h3 class="font-title text-title-lg text-on-surface">MAX PROTECTION</h3>
+          <p class="font-body text-body-md text-on-surface-container">
+            Protection % is a heuristic from security best practices, not learned from the dataset.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 // BIG STATEMENT + HOW IT WORKS TEASER -->
+    <section class="bg-surface py-section px-page-margin">
+      <div class="max-w-[1360px] mx-auto flex flex-col gap-12">
+        <div class="reveal-up">
+          <span class="font-label text-label-md text-primary uppercase block mb-4">04 // BUILT FOR EVERYONE</span>
+          <h2 class="font-headline text-display-lg uppercase text-on-surface max-w-4xl text-balance">
+            EVERYDAY PEOPLE DESERVE CLEAR <span class="font-accent italic text-secondary">DEFENSE</span> WITHOUT A SECURITY TEAM<span class="text-primary">.</span>
+          </h2>
+        </div>
+
+        <!-- 4 Mini Steps Teaser -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-gutter-md items-center pt-6 border-t border-outline">
+          <div class="rounded-md border border-outline bg-surface-container p-5 flex flex-col gap-2">
+            <span class="font-label text-label-sm text-primary">STEP 01</span>
+            <p class="font-title text-title-md text-on-surface">Tell Your Setup</p>
+            <p class="font-body text-body-md text-on-surface-container">Role, industry &amp; tools</p>
+          </div>
+          <div class="rounded-md border border-outline bg-surface-container p-5 flex flex-col gap-2">
+            <span class="font-label text-label-sm text-primary">STEP 02</span>
+            <p class="font-title text-title-md text-on-surface">Score 8 Attacks</p>
+            <p class="font-body text-body-md text-on-surface-container">ML baseline + boost</p>
+          </div>
+          <div class="rounded-md border border-outline bg-surface-container p-5 flex flex-col gap-2">
+            <span class="font-label text-label-sm text-primary">STEP 03</span>
+            <p class="font-title text-title-md text-on-surface">Tick 7 Shields</p>
+            <p class="font-body text-body-md text-on-surface-container">MFA, backups, EDR &amp; more</p>
+          </div>
+          <a href="/workflow" class="rounded-md border border-secondary bg-secondary text-on-secondary p-5 flex flex-col justify-between gap-2 transition-transform duration-micro hover:scale-105">
+            <span class="font-label text-label-sm uppercase">STEP 04</span>
+            <p class="font-title text-title-md uppercase">Explore Full Map →</p>
+            <p class="font-body text-body-md">See the 5-step workflow</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 // FINAL CTA BAND -->
+    <section class="bg-surface-cream text-on-surface-cream py-section px-page-margin">
+      <div class="max-w-[1360px] mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+        <div>
+          <span class="font-label text-label-md uppercase text-on-surface-cream block mb-2">05 // READY TO START?</span>
+          <h2 class="font-headline text-display-lg uppercase text-on-surface-cream">
+            MEET SENTRY &amp; DROP YOUR <span class="italic">RISK</span>.
+          </h2>
+        </div>
+        <a href="/gateway" data-portal-trigger class="inline-flex items-center gap-3 rounded-full bg-surface text-primary px-8 py-4 font-label text-label-lg uppercase tracking-wider transition-transform duration-micro hover:scale-105">
+          <span>ENTER AGENT ↗</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Shared Footer -->
+  <footer class="bg-surface text-on-surface border-t border-outline px-page-margin py-12">
+    <div class="max-w-[1360px] mx-auto flex flex-col gap-8">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
+        <div>
+          <p class="font-headline text-headline-lg uppercase text-on-surface">BASTION // SENTRY AI<span class="text-primary">.</span></p>
+          <p class="font-label text-label-sm text-primary mt-2">Protection % is a heuristic from security best practices, not learned from the dataset.</p>
+        </div>
+        <a href="/gateway" data-portal-trigger class="inline-flex items-center gap-2 rounded-full bg-secondary text-on-secondary px-5 py-2.5 font-label text-label-md uppercase">
+          <span>ENTER AGENT ↗</span>
+        </a>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-4 border-t border-outline-variant pt-6 font-label text-label-sm text-on-surface">
+        <span>© 2026 BASTION — TRIGON 2.0 DOOMSDAY DATA HACKATHON</span>
+        <div class="flex items-center gap-6">
+          <a href="/" class="hover:text-primary">HOME</a>
+          <a href="/about" class="hover:text-primary">ABOUT</a>
+          <a href="/gateway" class="hover:text-primary">AGENT</a>
+          <a href="/workflow" class="hover:text-primary">MAP</a>
+          <a href="/contact" class="hover:text-primary">CONTACT</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var reveals = document.querySelectorAll('.reveal-up');
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        reveals.forEach(function (el) { io.observe(el); });
+      } else {
+        reveals.forEach(function (el) { el.classList.add('is-visible'); });
+      }
+      var triggers = document.querySelectorAll('[data-portal-trigger]');
+      var overlay = document.getElementById('portal-overlay');
+      triggers.forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+          var href = btn.getAttribute('href');
+          if (!overlay || !href) return;
+          e.preventDefault();
+          overlay.hidden = false;
+          setTimeout(function () { window.location.href = href; }, 750);
+        });
+      });
+    })();
+
+    (function initLetterGlitch() {
+      var container = document.getElementById('letter-glitch-bg');
+      var canvas = document.getElementById('letter-glitch-canvas');
+      if (!container || !canvas) return;
+      var gl = canvas.getContext('webgl2', {
+        alpha: true,
+        premultipliedAlpha: true,
+        antialias: false,
+        depth: false,
+        stencil: false
+      });
+      if (!gl) return;
+
+      var DEFAULT_CHARACTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$&*()-_+=/[]{};:<>.,0123456789';
+      var DEFAULT_FONT = "ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, 'Liberation Mono', monospace";
+      var MAX_COLORS = 8;
+      var REST_RATE = 0.2;
+      var GLITCH_RATE = 0.1;
+      var MAX_WALKERS = 48;
+
+      var settings = {
+        colors: ['#39FF6A', '#C6F432', '#61dca3'],
+        baseColor: '#163527',
+        characters: DEFAULT_CHARACTERS,
+        fontFamily: DEFAULT_FONT,
+        fontSize: 14,
+        spacing: 0.1,
+        density: 1,
+        baseOpacity: 0.28,
+        glitchAmount: 0.85,
+        speed: 1,
+        smooth: true,
+        interactive: true,
+        cursorRadius: 140,
+        clickEffect: 'tear',
+        flow: 0,
+        edgeFade: 0.22,
+        centerFade: 0.25,
+        intro: false
+      };
+
+      var VERTEX = `#version 300 es
+void main() {
+  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}`;
+      var FRAGMENT = `#version 300 es
+precision highp float;
+precision highp int;
+uniform sampler2D uAtlas;
+uniform sampler2D uState;
+uniform ivec2 uCell;
+uniform ivec2 uGrid;
+uniform int uAtlasColumns;
+uniform vec2 uResolution;
+uniform vec2 uOrigin;
+uniform vec3 uBase;
+uniform float uBaseOpacity;
+uniform vec3 uColors[8];
+uniform float uEdge;
+uniform float uCenter;
+uniform vec2 uPointer;
+uniform float uRadius;
+uniform float uPresence;
+uniform float uReveal;
+uniform float uTime;
+uniform float uFlow;
+uniform float uFlowScale;
+uniform vec4 uBackground;
+out vec4 outColor;
+float hash(vec2 p) {
+  vec3 q = fract(vec3(p.xyx) * 0.1031);
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
+}
+float noise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 w = f * f * (3.0 - 2.0 * f);
+  float a = hash(i);
+  float b = hash(i + vec2(1.0, 0.0));
+  float c = hash(i + vec2(0.0, 1.0));
+  float d = hash(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, w.x), mix(c, d, w.x), w.y);
+}
+float smoother(float x) {
+  x = clamp(x, 0.0, 1.0);
+  return x * x * x * (x * (x * 6.0 - 15.0) + 10.0);
+}
+void main() {
+  vec2 frag = vec2(gl_FragCoord.x, uResolution.y - gl_FragCoord.y) - uOrigin;
+  ivec2 q = ivec2(floor(frag));
+  ivec2 cell = q / uCell;
+  vec4 color = vec4(0.0);
+  if (all(greaterThanEqual(q, ivec2(0))) && all(lessThan(cell, uGrid))) {
+    vec4 state = texelFetch(uState, cell, 0);
+    int glyph = int(state.r * 255.0 + 0.5);
+    ivec2 texel = ivec2(glyph % uAtlasColumns, glyph / uAtlasColumns) * uCell + (q - cell * uCell);
+    float coverage = texelFetch(uAtlas, texel, 0).a;
+    if (coverage > 0.0) {
+      vec2 center = vec2(cell * uCell) + vec2(uCell) * 0.5 + uOrigin;
+      float mask = 1.0;
+      if (uEdge > 0.0) {
+        vec2 edge = min(center, uResolution - center) / uEdge;
+        mask = smoother(edge.x) * smoother(edge.y);
+      }
+      if (uCenter > 0.0) {
+        vec2 room = max(abs(center - uResolution * 0.5) - uResolution * vec2(0.3, 0.24), 0.0);
+        float soft = min(uResolution.x, uResolution.y) * 0.24;
+        mask *= 1.0 - uCenter * (1.0 - smoother(length(room) / soft));
+      }
+      float seed = hash(vec2(cell) + 17.0);
+      float rest = state.g * uBaseOpacity * (0.8 + 0.2 * sin(uTime * (0.5 + 1.2 * seed) + seed * 40.0));
+      if (uFlow > 0.0) {
+        vec2 p = center / uFlowScale;
+        float n = 0.65 * noise(p + vec2(uTime * 0.05, uTime * 0.03)) + 0.35 * noise(p * 2.03 - vec2(uTime * 0.04, -uTime * 0.06));
+        rest *= mix(1.0, 0.1 + 1.7 * smoothstep(0.25, 0.8, n), uFlow);
+      }
+      if (uPresence > 0.0) {
+        float d = length(center - uPointer) / uRadius;
+        float f = clamp(1.0 - d * d, 0.0, 1.0);
+        rest = mix(rest, max(rest, uReveal * step(0.004, state.g)), f * f * uPresence);
+      }
+      float heat = state.b;
+      rest = min(rest, 1.0) * (1.0 - heat);
+      vec3 tint = uColors[int(state.a * 255.0 + 0.5)];
+      float weight = coverage * mask;
+      color = vec4((uBase * rest + tint * heat) * weight, (rest + heat) * weight);
+    }
+  }
+  outColor = color + uBackground * (1.0 - color.a);
+}`;
+
+      function clamp(v, mn, mx) { return Math.min(mx, Math.max(mn, v)); }
+      function compile(type, src) {
+        var s = gl.createShader(type);
+        if (!s) return null;
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        if (gl.getShaderParameter(s, gl.COMPILE_STATUS)) return s;
+        gl.deleteShader(s);
+        return null;
+      }
+      function link() {
+        var v = compile(gl.VERTEX_SHADER, VERTEX);
+        var f = compile(gl.FRAGMENT_SHADER, FRAGMENT);
+        var p = gl.createProgram();
+        if (!v || !f || !p) return null;
+        gl.attachShader(p, v);
+        gl.attachShader(p, f);
+        gl.linkProgram(p);
+        gl.deleteShader(v);
+        gl.deleteShader(f);
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { gl.deleteProgram(p); return null; }
+        var u = {};
+        var n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+        for (var i = 0; i < n; i++) {
+          var info = gl.getActiveUniform(p, i);
+          if (!info) continue;
+          var name = info.name.replace(/\[0\]$/, '');
+          u[name] = gl.getUniformLocation(p, name);
+        }
+        return { program: p, uniforms: u };
+      }
+
+      var prog = link();
+      if (!prog) return;
+      var u = prog.uniforms;
+      var vao = gl.createVertexArray();
+      function makeTex() {
+        var t = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        return t;
+      }
+      var atlasTex = makeTex();
+      var stateTex = makeTex();
+      var maxSize = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+      var atlas = document.createElement('canvas');
+      var atlasCtx = atlas.getContext('2d');
+      var probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+      if (!atlasCtx) return;
+
+      var colorCache = new Map();
+      function parseColor(val) {
+        var k = String(val);
+        if (colorCache.has(k)) return colorCache.get(k);
+        var rgb = [1, 1, 1];
+        if (probe) {
+          probe.clearRect(0, 0, 1, 1);
+          probe.fillStyle = '#ffffff';
+          probe.fillStyle = k;
+          probe.fillRect(0, 0, 1, 1);
+          var d = probe.getImageData(0, 0, 1, 1).data;
+          rgb = [d[0] / 255, d[1] / 255, d[2] / 255];
+        }
+        colorCache.set(k, rgb);
+        return rgb;
+      }
+
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var view = { width: 1, height: 1, ratio: 1 };
+      var grid = { cols: 0, rows: 0, cellW: 0, cellH: 0, originX: 0, originY: 0, atlasColumns: 1 };
+      var pointer = { x: 0, y: 0, sx: 0, sy: 0, inside: false, presence: 0, stir: 0, fresh: true };
+      var walkers = [];
+      var palette = new Float32Array(MAX_COLORS * 3);
+      var pool = [0];
+      var colorCount = settings.colors.length;
+      for (var ci = 0; ci < MAX_COLORS; ci++) {
+        var rgb = parseColor(settings.colors[Math.min(ci, colorCount - 1)]);
+        palette[ci * 3] = rgb[0];
+        palette[ci * 3 + 1] = rgb[1];
+        palette[ci * 3 + 2] = rgb[2];
+      }
+
+      var count = 0;
+      var data = new Uint8Array(0);
+      var heat = new Float32Array(0);
+      var peak = new Float32Array(0);
+      var hold = new Float32Array(0);
+      var fade = new Float32Array(0);
+      var wait = new Float32Array(0);
+      var delay = new Float32Array(0);
+      var luck = new Float32Array(0);
+      var level = new Float32Array(0);
+      var slot = new Int32Array(0);
+      var active = new Int32Array(0);
+      var activeCount = 0;
+      var time = 0;
+      var restCarry = 0;
+      var glitchCarry = 0;
+      var cursorCarry = 0;
+      var dirty = true;
+      var raf = 0;
+      var last = 0;
+      var visible = true;
+      var resizePending = false;
+
+      function randomGlyph() { return pool[(Math.random() * pool.length) | 0]; }
+      function randomColor() { return (Math.random() * colorCount) | 0; }
+      function restValue(i) { return luck[i] < settings.density ? Math.round(level[i] * 255) : 0; }
+      function cellAt(x, y) {
+        var c = Math.floor((x - grid.originX) / grid.cellW);
+        var r = Math.floor((y - grid.originY) / grid.cellH);
+        if (c < 0 || r < 0 || c >= grid.cols || r >= grid.rows) return -1;
+        return r * grid.cols + c;
+      }
+      function ignite(i, strength, holdTime, fadeTime, color, after) {
+        after = after || 0;
+        if (slot[i] < 0) {
+          slot[i] = activeCount;
+          active[activeCount++] = i;
+          heat[i] = 0;
+          hold[i] = holdTime;
+          peak[i] = strength;
+          fade[i] = fadeTime;
+          wait[i] = 0;
+          delay[i] = after;
+          data[i * 4 + 3] = color;
+          return;
+        }
+        if (heat[i] < 0.15) data[i * 4 + 3] = color;
+        peak[i] = hold[i] > 0 ? Math.max(peak[i], strength) : strength;
+        hold[i] = Math.max(hold[i], holdTime);
+        fade[i] = Math.max(fade[i], fadeTime);
+        delay[i] = Math.min(delay[i], after);
+      }
+      function release(k) {
+        var i = active[k];
+        var moved = active[--activeCount];
+        active[k] = moved;
+        slot[moved] = k;
+        slot[i] = -1;
+        heat[i] = 0;
+        data[i * 4 + 2] = 0;
+      }
+      function buildType() {
+        var size = settings.fontSize * view.ratio;
+        var font = size + 'px ' + settings.fontFamily;
+        var chars = Array.from(settings.characters);
+        var unique = Array.from(new Set(chars)).slice(0, 256);
+        atlasCtx.font = font;
+        var advance = 1;
+        unique.forEach(function (ch) { advance = Math.max(advance, atlasCtx.measureText(ch).width); });
+        var metrics = atlasCtx.measureText('M');
+        var cellW = Math.max(2, Math.ceil(advance + size * settings.spacing));
+        var cellH = Math.max(2, Math.ceil(size * (0.95 + settings.spacing)));
+        var cols = Math.max(1, Math.min(unique.length, Math.floor(maxSize / cellW)));
+        atlas.width = cols * cellW;
+        atlas.height = Math.ceil(unique.length / cols) * cellH;
+        atlasCtx.font = font;
+        atlasCtx.textAlign = 'center';
+        atlasCtx.textBaseline = 'alphabetic';
+        atlasCtx.fillStyle = '#ffffff';
+        var baseline = cellH / 2 + (metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2;
+        unique.forEach(function (ch, idx) {
+          atlasCtx.fillText(ch, (idx % cols) * cellW + cellW / 2, Math.floor(idx / cols) * cellH + baseline);
+        });
+        gl.bindTexture(gl.TEXTURE_2D, atlasTex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
+        var lookup = new Map(unique.map(function (ch, idx) { return [ch, idx]; }));
+        pool = chars.map(function (ch) { return lookup.get(ch); }).filter(function (v) { return v !== undefined; });
+        if (!pool.length) pool = [0];
+        grid.cellW = cellW;
+        grid.cellH = cellH;
+        grid.atlasColumns = cols;
+      }
+      function buildGrid() {
+        var cols = Math.ceil(canvas.width / grid.cellW) + 1;
+        var rows = Math.ceil(canvas.height / grid.cellH) + 1;
+        grid.originX = Math.floor((canvas.width - cols * grid.cellW) / 2);
+        grid.originY = Math.floor((canvas.height - rows * grid.cellH) / 2);
+        if (cols === grid.cols && rows === grid.rows) return;
+        var n = cols * rows;
+        grid.cols = cols;
+        grid.rows = rows;
+        count = n;
+        data = new Uint8Array(n * 4);
+        luck = new Float32Array(n);
+        level = new Float32Array(n);
+        heat = new Float32Array(n);
+        peak = new Float32Array(n);
+        hold = new Float32Array(n);
+        fade = new Float32Array(n);
+        wait = new Float32Array(n);
+        delay = new Float32Array(n);
+        slot = new Int32Array(n).fill(-1);
+        active = new Int32Array(n);
+        activeCount = 0;
+        walkers.length = 0;
+        for (var i = 0; i < n; i++) {
+          data[i * 4] = randomGlyph();
+          luck[i] = Math.random();
+          level[i] = 0.55 + 0.45 * Math.random();
+          data[i * 4 + 1] = restValue(i);
+          data[i * 4 + 3] = randomColor();
+        }
+        // Seed initial glitch sparks so frame 1 already shows active highlights
+        var initialSparks = Math.min(40, Math.floor(n * 0.025));
+        for (var s = 0; s < initialSparks; s++) {
+          var idx = (Math.random() * n) | 0;
+          ignite(idx, 0.55 + 0.45 * Math.random(), 0.18 + Math.random() * 0.25, 0.5, randomColor());
+        }
+        gl.bindTexture(gl.TEXTURE_2D, stateTex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, cols, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+        dirty = false;
+      }
+      function spawnTear(x, y) {
+        var center = cellAt(x, y);
+        if (center < 0) return;
+        var r0 = Math.floor(center / grid.cols);
+        var width = grid.cols * grid.cellW;
+        for (var dr = -2; dr <= 2; dr++) {
+          var r = r0 + dr;
+          if (r < 0 || r >= grid.rows) continue;
+          var weight = 1 - Math.abs(dr) / 3;
+          if (dr !== 0 && Math.random() > 0.3 + 0.6 * weight) continue;
+          var color = randomColor();
+          var rowY = grid.originY + (r + 0.5) * grid.cellH;
+          var shift = (Math.random() - 0.5) * 6 * grid.cellW * (1 - weight);
+          [0, Math.PI].forEach(function (angle) {
+            if (walkers.length >= MAX_WALKERS) return;
+            var life = width * (0.12 + 0.5 * weight * (0.4 + 0.6 * Math.random()));
+            walkers.push({
+              x: x + shift, y: rowY, angle: angle, life: life, span: life,
+              speed: (2200 + Math.random() * 1200) * view.ratio,
+              after: Math.abs(dr) * 0.035 + Math.random() * 0.03,
+              carry: 0, color: color
+            });
+          });
+        }
+      }
+      function stepWalkers(dt) {
+        for (var k = walkers.length - 1; k >= 0; k--) {
+          var w = walkers[k];
+          if (w.after > 0) { w.after -= dt; continue; }
+          var step = Math.max(1, Math.abs(Math.cos(w.angle)) * grid.cellW + Math.abs(Math.sin(w.angle)) * grid.cellH * 0.6);
+          w.carry += w.speed * dt;
+          while (w.carry >= step && w.life > 0) {
+            w.carry -= step;
+            w.life -= step;
+            w.x += Math.cos(w.angle) * step;
+            w.y += Math.sin(w.angle) * step;
+            var i = cellAt(w.x, w.y);
+            if (i < 0) { w.life = 0; break; }
+            var left = w.life / w.span;
+            ignite(i, 0.5 + 0.5 * left, 0.03 + Math.random() * 0.05, 0.5 + 0.5 * left, w.color);
+          }
+          if (w.life <= 0) walkers.splice(k, 1);
+        }
+      }
+      function ambient(dt) {
+        if (reduce || settings.speed <= 0 || !count) return;
+        restCarry += count * REST_RATE * settings.speed * dt;
+        var changes = Math.min(count, restCarry | 0);
+        restCarry -= changes;
+        while (changes-- > 0) {
+          var i = (Math.random() * count) | 0;
+          if (slot[i] < 0) { data[i * 4] = randomGlyph(); dirty = true; }
+        }
+        var tempo = Math.max(settings.speed, 0.2);
+        glitchCarry += count * Math.pow(settings.glitchAmount, 1.6) * GLITCH_RATE * settings.speed * dt;
+        var events = Math.min(count, glitchCarry | 0);
+        glitchCarry -= events;
+        while (events-- > 0) {
+          var idx = (Math.random() * count) | 0;
+          var color = randomColor();
+          var strength = 0.45 + 0.55 * Math.random();
+          var holdTime = (0.04 + Math.random() * 0.26) / tempo;
+          var fadeTime = (0.45 + Math.random() * 0.6) / tempo;
+          var roll = Math.random();
+          if (roll < 0.24) {
+            var c = idx % grid.cols;
+            var longRun = roll < 0.015;
+            var len = Math.min(grid.cols - c, longRun ? 10 + ((Math.random() * 24) | 0) : 2 + ((Math.random() * 7) | 0));
+            var pace = (longRun ? 0.012 : 0.028) / tempo;
+            for (var k = 0; k < len; k++) ignite(idx + k, strength, holdTime, fadeTime, color, k * pace);
+          } else {
+            ignite(idx, strength, holdTime, fadeTime, color);
+          }
+        }
+      }
+      function excite(dt) {
+        if (pointer.presence < 0.02 || reduce || !count) return;
+        var radius = settings.cursorRadius * view.ratio;
+        if (radius < 1) return;
+        var cells = (Math.PI * radius * radius) / (grid.cellW * grid.cellH);
+        cursorCarry += cells * pointer.presence * (0.15 + 4 * pointer.stir) * dt;
+        var sparks = Math.min(512, cursorCarry | 0);
+        cursorCarry -= sparks;
+        while (sparks-- > 0) {
+          var ang = Math.random() * Math.PI * 2;
+          var dist = Math.sqrt(Math.random());
+          if (Math.random() > Math.pow(1 - dist * dist, 2)) continue;
+          var i = cellAt(pointer.sx + Math.cos(ang) * dist * radius, pointer.sy + Math.sin(ang) * dist * radius);
+          if (i < 0) continue;
+          ignite(i, (0.3 + 0.7 * Math.random()) * (0.45 + 0.55 * pointer.stir), 0.02 + Math.random() * 0.08, 0.35 + Math.random() * 0.4, randomColor());
+        }
+      }
+      function settle(dt) {
+        var tempo = Math.max(settings.speed, 0.5);
+        var attack = 1 - Math.exp(-dt / 0.05);
+        for (var k = 0; k < activeCount; ) {
+          var i = active[k];
+          if (delay[i] > 0) { delay[i] -= dt; k++; continue; }
+          var h = heat[i];
+          if (hold[i] > 0) {
+            hold[i] -= dt;
+            h = h + (peak[i] - h) * attack;
+          } else {
+            h = h * Math.exp((-dt * 4) / Math.max(fade[i], 0.05));
+          }
+          if (h < 0.012 && hold[i] <= 0) {
+            release(k);
+            dirty = true;
+            continue;
+          }
+          heat[i] = h;
+          wait[i] -= dt;
+          if (wait[i] <= 0) {
+            data[i * 4] = randomGlyph();
+            wait[i] = ((0.045 + 0.45 * (1 - h) * (1 - h)) * (0.6 + 0.8 * Math.random())) / tempo;
+          }
+          data[i * 4 + 2] = Math.round(h * 255);
+          dirty = true;
+          k++;
+        }
+      }
+
+      function applyResize() {
+        view.width = Math.max(1, container.clientWidth);
+        view.height = Math.max(1, container.clientHeight);
+        view.ratio = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.round(view.width * view.ratio));
+        canvas.height = Math.max(1, Math.round(view.height * view.ratio));
+        buildType();
+        buildGrid();
+      }
+      function frame(now) {
+        raf = 0;
+        if (resizePending) { resizePending = false; applyResize(); }
+        if (!visible || document.hidden) return;
+        var dt = last ? clamp((now - last) / 1000, 0.0005, 0.05) : 1 / 60;
+        last = now;
+        if (!reduce) time += dt * settings.speed;
+
+        var goal = settings.interactive && pointer.inside && !reduce ? 1 : 0;
+        pointer.presence += (goal - pointer.presence) * (1 - Math.exp(-dt / 0.25));
+        if (Math.abs(goal - pointer.presence) < 0.002) pointer.presence = goal;
+        var px = pointer.sx, py = pointer.sy;
+        var follow = 1 - Math.exp(-dt / 0.07);
+        pointer.sx += (pointer.x - pointer.sx) * follow;
+        pointer.sy += (pointer.y - pointer.sy) * follow;
+        var moved = Math.hypot(pointer.sx - px, pointer.sy - py) / view.ratio / dt;
+        pointer.stir += (clamp(moved / 1400, 0, 1) - pointer.stir) * (1 - Math.exp(-dt / 0.12));
+
+        ambient(dt);
+        excite(dt);
+        stepWalkers(dt);
+        settle(dt);
+
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.disable(gl.BLEND);
+        gl.useProgram(prog.program);
+        gl.bindVertexArray(vao);
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, stateTex);
+        if (dirty) {
+          gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, grid.cols, grid.rows, gl.RGBA, gl.UNSIGNED_BYTE, data);
+          dirty = false;
+        }
+        gl.uniform1i(u.uState, 1);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, atlasTex);
+        gl.uniform1i(u.uAtlas, 0);
+        gl.uniform2i(u.uCell, grid.cellW, grid.cellH);
+        gl.uniform2i(u.uGrid, grid.cols, grid.rows);
+        gl.uniform1i(u.uAtlasColumns, grid.atlasColumns);
+        gl.uniform2f(u.uResolution, canvas.width, canvas.height);
+        gl.uniform2f(u.uOrigin, grid.originX, grid.originY);
+        gl.uniform3fv(u.uBase, parseColor(settings.baseColor));
+        gl.uniform1f(u.uBaseOpacity, settings.baseOpacity);
+        gl.uniform3fv(u.uColors, palette);
+        gl.uniform1f(u.uEdge, settings.edgeFade * Math.min(canvas.width, canvas.height));
+        gl.uniform1f(u.uCenter, settings.centerFade);
+        gl.uniform2f(u.uPointer, pointer.sx, pointer.sy);
+        gl.uniform1f(u.uRadius, Math.max(1, settings.cursorRadius * view.ratio));
+        gl.uniform1f(u.uPresence, pointer.presence);
+        gl.uniform1f(u.uReveal, Math.min(1, settings.baseOpacity * 3.5));
+        gl.uniform1f(u.uTime, time);
+        gl.uniform1f(u.uFlow, settings.flow);
+        gl.uniform1f(u.uFlowScale, Math.max(canvas.width, canvas.height) * 0.32);
+        gl.uniform4f(u.uBackground, 0, 0, 0, 0);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+        if (!reduce) raf = requestAnimationFrame(frame);
+      }
+      function wake() { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame); }
+      function locate(e) {
+        var rect = container.getBoundingClientRect();
+        var x = e.clientX - rect.left;
+        var y = e.clientY - rect.top;
+        pointer.inside = x >= 0 && y >= 0 && x <= rect.width && y <= rect.height;
+        pointer.x = x * view.ratio;
+        pointer.y = y * view.ratio;
+        if (pointer.fresh || pointer.presence < 0.02) {
+          pointer.sx = pointer.x;
+          pointer.sy = pointer.y;
+          pointer.fresh = false;
+        }
+      }
+      window.addEventListener('pointermove', function (e) { locate(e); wake(); }, { passive: true });
+      window.addEventListener('pointerdown', function (e) {
+        locate(e);
+        if (!pointer.inside || reduce || !count) return;
+        spawnTear(pointer.x, pointer.y);
+        wake();
+      }, { passive: true });
+      new ResizeObserver(function () { resizePending = true; wake(); }).observe(container);
+      new IntersectionObserver(function (entries) {
+        visible = entries.some(function (e) { return e.isIntersecting; });
+        if (visible) { last = 0; wake(); }
+      }).observe(container);
+
+      applyResize();
+      raf = requestAnimationFrame(frame);
+    })();
+  </script>
+
+
+  <script src="/static/vendor/lenis.min.js" defer></script>
+  <script src="/static/vendor/gsap.min.js" defer></script>
+  <script src="/static/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="/static/js/bastion-motion.js" defer></script>
+</body></html>
