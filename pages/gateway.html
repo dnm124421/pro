@@ -131,13 +131,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <div id="portal-circle" class="w-48 h-48 rounded-full bg-primary/20 border-2 border-primary flex items-center justify-center"></div>
     <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-6 gap-4">
       <span class="font-label text-label-md text-primary uppercase">GATEWAY_ACTIVE // VISOR LOCK</span>
-      <h2 class="font-headline text-display-lg text-secondary uppercase">LAUNCHING SENTRY STREAMLIT APP...</h2>
+      <h2 class="font-headline text-display-lg text-secondary uppercase">LAUNCHING SENTRY AGENT...</h2>
       <p class="font-body text-body-md text-on-surface max-w-md">
-        Portal transition complete. Connect your live <code class="text-primary">/app</code> here in production.
+        Visor lock complete. Opening the live <code class="text-primary">/app</code> advisor...
       </p>
-      <button id="close-portal" type="button" class="rounded-full border border-outline bg-surface-container px-6 py-2.5 font-label text-label-md text-on-surface hover:border-primary">
-        CLOSE PREVIEW
-      </button>
+      <div class="flex items-center gap-3">
+        <a href="/app" class="rounded-full bg-secondary text-on-secondary px-6 py-2.5 font-label text-label-md uppercase">OPEN /app NOW ↗</a>
+        <button id="close-portal" type="button" class="rounded-full border border-outline bg-surface-container px-6 py-2.5 font-label text-label-md text-on-surface hover:border-primary">
+          CANCEL
+        </button>
+      </div>
     </div>
   </div>
 
@@ -359,15 +362,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       var portal = document.getElementById('agent-portal');
       var circle = document.getElementById('portal-circle');
+      var portalTimer = null;
       document.querySelectorAll('[data-launch-portal]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           portal.hidden = false;
           circle.classList.remove('anim-portal');
           void circle.offsetWidth;
           circle.classList.add('anim-portal');
+          clearTimeout(portalTimer);
+          portalTimer = setTimeout(function () { window.location.href = '/app'; }, 800);
         });
       });
       document.getElementById('close-portal').addEventListener('click', function () {
+        clearTimeout(portalTimer);
         portal.hidden = true;
       });
 
