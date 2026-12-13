@@ -81,37 +81,15 @@ a.rounded-full:active {
   }
 }
 
-/* Enhancement-layer scroll reveals (always visible if JS fails) */
-.js-anim-ready .bm-up {
-  opacity: 0;
-  transform: translateY(22px);
-  transition: opacity 680ms var(--bastion-ease), transform 680ms var(--bastion-ease);
-}
-.js-anim-ready .bm-up.is-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.js-anim-ready .bm-clip {
-  opacity: 0;
-  clip-path: inset(0 0 100% 0);
-  transform: translateY(12px);
-  transition: opacity 780ms var(--bastion-ease), clip-path 780ms var(--bastion-ease), transform 780ms var(--bastion-ease);
-}
-.js-anim-ready .bm-clip.is-visible {
-  opacity: 1;
-  clip-path: inset(0 0 0% 0);
-  transform: translateY(0);
-}
-
-.js-anim-ready .bm-chip {
-  opacity: 0;
-  transform: translateY(14px) scale(0.97);
-  transition: opacity 460ms var(--bastion-ease), transform 460ms var(--bastion-ease);
-}
-.js-anim-ready .bm-chip.is-visible {
-  opacity: 1;
-  transform: translateY(0) scale(1);
+/* Enhancement-layer scroll reveals: NEVER hide text at opacity: 0 before scroll */
+.js-anim-ready .bm-up,
+.js-anim-ready .bm-clip,
+.js-anim-ready .bm-chip,
+.reveal-up,
+.scroll-reveal {
+  opacity: 1 !important;
+  transform: none !important;
+  clip-path: none !important;
 }
 
 .js-anim-ready .bm-svg path,
