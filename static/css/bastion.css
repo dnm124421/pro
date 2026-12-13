@@ -7,6 +7,18 @@
   --bastion-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Prevent horizontal overflow on 390px mobile and 1440px desktop */
+html, body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+@media (max-width: 640px) {
+  .px-page-margin {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+}
+
 /* Scrubbed top scroll progress indicator */
 #bastion-scroll-progress {
   position: fixed;
