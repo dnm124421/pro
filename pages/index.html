@@ -1,4 +1,7 @@
-<!DOCTYPE html><html lang="en"><head>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bastion — Stay Ahead of the Attack</title>
@@ -135,45 +138,64 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       .anim-float, .anim-pulse-ring, .anim-spin-slow, .anim-orbit-a, .anim-orbit-b, .anim-marquee, .anim-ribbon, .anim-tape-a, .anim-tape-b { animation: none !important; }
       .reveal-up { opacity: 1 !important; transform: none !important; transition: none !important; }
     }
+  
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+    .nav-active { color: #C6F432 !important; border-bottom: 2px solid #C6F432; padding-bottom: 4px; }
+    @keyframes portal-expand { 0% { transform: scale(0.1); opacity: 0.9; } 100% { transform: scale(14); opacity: 1; } }
+    .anim-portal { animation: portal-expand 0.9s cubic-bezier(0.87, 0, 0.13, 1) forwards; }
   </style>
   <link rel="preload" as="image" href="/static/img/hero-sentry.webp" fetchpriority="high">
   <link rel="stylesheet" href="/static/css/bastion.css">
-</head>
-<body class="bg-surface text-on-surface font-body antialiased selection:bg-secondary selection:text-on-secondary">
 
-  <!-- Portal Transition Overlay -->
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-secondary selection:text-on-secondary pt-20">
+
+  <!-- Portal Transition Overlay (navigates to separate /app page) -->
   <div id="portal-overlay" hidden class="fixed inset-0 z-50 flex items-center justify-center bg-surface">
-    <div class="text-center flex flex-col items-center gap-4 px-6">
-      <div class="w-20 h-20 rounded-full border-2 border-primary flex items-center justify-center animate-ping">
-        <span class="material-symbols-outlined text-primary text-3xl">shield</span>
+    <div class="w-40 h-40 rounded-full border-2 border-primary bg-primary/20 animate-ping"></div>
+    <div class="absolute flex flex-col items-center gap-3 text-center px-6">
+      <span class="font-label text-label-md text-primary uppercase">INITIALIZING SENTRY GATEWAY...</span>
+      <span class="font-headline text-headline-lg text-secondary uppercase">OPENING LIVE /app ADVISOR</span>
+    </div>
+  </div>
+  <div id="agent-portal" hidden class="fixed inset-0 z-50 flex items-center justify-center bg-surface overflow-hidden">
+    <div id="portal-circle" class="w-48 h-48 rounded-full bg-primary/20 border-2 border-primary flex items-center justify-center"></div>
+    <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-6 gap-4">
+      <span class="font-label text-label-md text-primary uppercase">GATEWAY_ACTIVE // VISOR LOCK</span>
+      <h2 class="font-headline text-display-lg text-secondary uppercase">LAUNCHING SENTRY AGENT...</h2>
+      <p class="font-body text-body-md text-on-surface max-w-md">
+        Visor lock complete. Opening the live <code class="text-primary">/app</code> advisor...
+      </p>
+      <div class="flex items-center gap-3">
+        <a href="/app" class="rounded-full bg-secondary text-on-secondary px-6 py-2.5 font-label text-label-md uppercase">OPEN /app NOW ↗</a>
+        <button id="close-portal" type="button" class="rounded-full border border-outline bg-surface-container px-6 py-2.5 font-label text-label-md text-on-surface hover:border-primary">CANCEL</button>
       </div>
-      <p class="font-headline text-headline-lg text-primary uppercase">INITIALIZING SENTRY GATEWAY...</p>
-      <p class="font-label text-label-md text-on-surface">CONNECTING TO STREAMLIT AGENT APP</p>
     </div>
   </div>
 
-  <!-- Shared Navigation Shell -->
-  <header class="sticky top-0 z-40 px-page-margin pt-4 pb-2 bg-surface/90">
-    <nav aria-label="Primary" class="max-w-[1360px] mx-auto flex items-center justify-between rounded-full border border-outline bg-surface-container-low px-6 py-3">
-      <a href="/" class="flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-primary">
+  <!-- Constant Fixed Top Navigation Shell -->
+  <header class="fixed top-0 inset-x-0 z-50 px-page-margin pt-3 pb-2 bg-surface/90 backdrop-blur-md">
+    <nav id="constant-nav" aria-label="Primary" class="max-w-[1360px] mx-auto flex items-center justify-between rounded-full border border-outline bg-surface-container-low px-5 sm:px-6 py-2.5">
+      <a href="#home" class="flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-primary">
         <span class="w-3 h-3 rounded-full bg-primary inline-block"></span>
         <span class="font-headline text-title-lg tracking-wider text-on-surface uppercase">BASTION</span>
         <span class="font-label text-label-sm text-primary hidden sm:inline">// TRIGON 2.0</span>
       </a>
-      <ul class="flex items-center gap-8">
-        <li><a href="/" class="font-label text-label-md uppercase text-secondary border-b-2 border-secondary pb-1">Home</a></li>
-        <li><a href="/about" class="font-label text-label-md uppercase text-on-surface hover:text-primary transition-colors duration-micro">About</a></li>
-        <li><a href="/gateway" class="font-label text-label-md uppercase text-on-surface hover:text-primary transition-colors duration-micro">Agent</a></li>
-        <li><a href="/workflow" class="font-label text-label-md uppercase text-on-surface hover:text-primary transition-colors duration-micro">Map</a></li>
-        <li><a href="/contact" class="font-label text-label-md uppercase text-on-surface hover:text-primary transition-colors duration-micro">Contact</a></li>
+      <ul class="hidden md:flex items-center gap-7">
+        <li><a href="#home" data-nav-sec="home" class="nav-active font-label text-label-md uppercase text-on-surface hover:text-primary transition-colors duration-micro">Home</a></li>
+        <li><a href="#about" data-nav-sec="about" class="font-label text-label-md uppercase text-on-surface hover:text-primary transition-colors duration-micro">About</a></li>
+        <li><a href="#agent" data-nav-sec="agent" class="font-label text-label-md uppercase text-on-surface hover:text-primary transition-colors duration-micro">Agent</a></li>
+        <li><a href="#map" data-nav-sec="map" class="font-label text-label-md uppercase text-on-surface hover:text-primary transition-colors duration-micro">Map</a></li>
+        <li><a href="#contact" data-nav-sec="contact" class="font-label text-label-md uppercase text-on-surface hover:text-primary transition-colors duration-micro">Contact</a></li>
       </ul>
-      <a href="/app" data-portal-trigger class="inline-flex items-center gap-2 rounded-full bg-secondary text-on-secondary px-5 py-2.5 font-label text-label-md uppercase tracking-wider transition-transform duration-micro hover:scale-105 focus-visible:outline-2 focus-visible:outline-primary">
+      <a href="/app" data-portal-trigger class="inline-flex items-center gap-2 rounded-full bg-secondary text-on-secondary px-5 py-2 font-label text-label-md uppercase tracking-wider transition-transform duration-micro hover:scale-105">
         <span>ENTER AGENT ↗</span>
       </a>
     </nav>
   </header>
 
-  <main class="min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <main>
+    <section id="home" class="border-b border-outline-variant">
     <!-- 01 // HERO SECTION (IMAGE A + IMAGE B TAPE-M80 + IMAGE C LAYOUT-NEXUS-FUTURE + LETTERGLITCH) -->
     <section class="relative overflow-hidden px-page-margin pt-10 pb-24 max-w-[1360px] mx-auto">
       <!-- Interactive WebGL2 LetterGlitch Background -->
@@ -224,7 +246,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </a>
 
             <!-- COMPONENT: button-secondary -->
-            <a href="/workflow" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center gap-2 rounded-full border border-outline bg-surface-container-low text-on-surface px-7 py-4 font-label text-label-lg uppercase tracking-wider transition-colors duration-micro hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-primary">
+            <a href="#map" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center gap-2 rounded-full border border-outline bg-surface-container-low text-on-surface px-7 py-4 font-label text-label-lg uppercase tracking-wider transition-colors duration-micro hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-primary">
               <span data-design-text-token="label-lg">See how it works</span>
             </a>
           </div>
@@ -307,7 +329,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span class="font-label text-label-md text-on-surface-cream">02 //</span>
             <h2 class="font-headline text-headline-lg uppercase text-on-surface-cream">CORE CAPABILITIES</h2>
           </div>
-          <a href="/workflow" class="font-label text-label-md uppercase text-on-surface-cream hover:underline">ALL WORKFLOW →</a>
+          <a href="#map" class="font-label text-label-md uppercase text-on-surface-cream hover:underline">ALL WORKFLOW →</a>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
@@ -325,7 +347,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <p class="font-body text-body-md text-on-surface-container">
                 Tell SENTRY your role, industry, asset, and security tool. Our ML baseline + expert boost ranks your top 3 attack risks.
               </p>
-              <a href="/gateway" class="font-label text-label-md text-primary hover:underline pt-2">RUN DIAGNOSIS ↗</a>
+              <a href="#agent" class="font-label text-label-md text-primary hover:underline pt-2">RUN DIAGNOSIS ↗</a>
             </div>
           </article>
 
@@ -343,7 +365,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <p class="font-body text-body-md text-on-surface-container">
                 Tick MFA, patching, EDR, firewall + VPN, 3-2-1 backups, phishing awareness, and a password manager at your own pace.
               </p>
-              <a href="/gateway" class="font-label text-label-md text-primary hover:underline pt-2">EXPLORE SHIELDS ↗</a>
+              <a href="#agent" class="font-label text-label-md text-primary hover:underline pt-2">EXPLORE SHIELDS ↗</a>
             </div>
           </article>
 
@@ -361,7 +383,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <p class="font-body text-body-md text-on-surface-container">
                 Watch your Protection climb to 80% as shields lock in. Transparently powered by security best-practice heuristics.
               </p>
-              <a href="/workflow" class="font-label text-label-md text-primary hover:underline pt-2">SEE THE MATH →</a>
+              <a href="#map" class="font-label text-label-md text-primary hover:underline pt-2">SEE THE MATH →</a>
             </div>
           </article>
         </div>
@@ -425,7 +447,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <p class="font-title text-title-md text-on-surface">Tick 7 Shields</p>
             <p class="font-body text-body-md text-on-surface-container">MFA, backups, EDR &amp; more</p>
           </div>
-          <a href="/workflow" class="rounded-md border border-secondary bg-secondary text-on-secondary p-5 flex flex-col justify-between gap-2 transition-transform duration-micro hover:scale-105">
+          <a href="#map" class="rounded-md border border-secondary bg-secondary text-on-secondary p-5 flex flex-col justify-between gap-2 transition-transform duration-micro hover:scale-105">
             <span class="font-label text-label-sm uppercase">STEP 04</span>
             <p class="font-title text-title-md uppercase">Explore Full Map →</p>
             <p class="font-body text-body-md">See the 5-step workflow</p>
@@ -448,30 +470,612 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </a>
       </div>
     </section>
-  </main>
+  </section>
+    <section id="about" class="border-b border-outline-variant">
+    <!-- 01 // ABOUT HERO -->
+    <section class="relative overflow-hidden px-page-margin pt-12 pb-16 max-w-[1360px] mx-auto grid grid-cols-12 gap-gutter-xl items-center">
+      <!-- Interactive WebGL2 Scanner Background -->
+      <div id="scanner-bg" class="scanner-container" aria-hidden="true">
+        <canvas id="scanner-canvas" class="scanner-canvas"></canvas>
+      </div>
 
-  <!-- Shared Footer -->
-  <footer class="bg-surface text-on-surface border-t border-outline px-page-margin py-12">
-    <div class="max-w-[1360px] mx-auto flex flex-col gap-8">
-      <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
-        <div>
-          <p class="font-headline text-headline-lg uppercase text-on-surface">BASTION // SENTRY AI<span class="text-primary">.</span></p>
-          <p class="font-label text-label-sm text-primary mt-2">Protection % is a heuristic from security best practices, not learned from the dataset.</p>
+      <div class="col-span-12 lg:col-span-6 flex flex-col gap-6 relative z-10">
+        <span class="font-label text-label-md text-primary uppercase">02 / 05 // ABOUT BASTION</span>
+        <h1 class="font-headline text-display-xl uppercase text-on-surface text-balance">
+          WE BUILD FROM <span class="font-accent italic text-secondary">CURIOSITY</span><span class="text-primary">.</span>
+        </h1>
+        <p class="font-body text-body-lg text-on-surface-container max-w-prose">
+          Born at the <strong class="text-primary">TRIGON 2.0 Doomsday Data Hackathon</strong>, Bastion turns complex cyber-threat intelligence into a calm, honest, 7-step prevention ritual for everyday people.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <span class="rounded-full border border-outline bg-surface-container-low px-4 py-1.5 font-label text-label-md text-tertiary">STUDENTS</span>
+          <span class="rounded-full border border-outline bg-surface-container-low px-4 py-1.5 font-label text-label-md text-primary">FREELANCERS</span>
+          <span class="rounded-full border border-outline bg-surface-container-low px-4 py-1.5 font-label text-label-md text-secondary">SMALL BUSINESSES</span>
         </div>
-        <a href="/app" data-portal-trigger class="inline-flex items-center gap-2 rounded-full bg-secondary text-on-secondary px-5 py-2.5 font-label text-label-md uppercase">
+      </div>
+
+      <!-- Blended SENTRY Arena Scene [LOOP] -->
+      <div class="col-span-12 lg:col-span-6 relative z-10 flex items-center justify-center">
+        <!-- Soft Ambient Glow -->
+        <div aria-hidden="true" class="pointer-events-none absolute inset-6 rounded-full bg-primary/15 blur-3xl"></div>
+
+        <div class="relative w-full h-[430px] overflow-hidden">
+          <img src="/static/img/about-sentinel.webp" class="cyber-green-img w-full h-full object-cover" loading="lazy" decoding="async" alt="Cyber-security sentinel in a neon green cat-ear helmet behind a chain-link arena fence" class="anim-breathe w-full h-full object-cover object-top mix-blend-lighten" style="-webkit-mask-image: radial-gradient(ellipse 74% 76% at 52% 46%, #000 42%, rgba(0,0,0,0.65) 68%, transparent 95%); mask-image: radial-gradient(ellipse 74% 76% at 52% 46%, #000 42%, rgba(0,0,0,0.65) 68%, transparent 95%);">
+
+          <!-- Ambient Firefly Dots [LOOP] -->
+          <span aria-hidden="true" class="anim-firefly absolute top-16 left-16 w-2.5 h-2.5 rounded-full bg-secondary"></span>
+          <span aria-hidden="true" class="anim-firefly absolute bottom-24 right-20 w-2 h-2 rounded-full bg-tertiary" style="animation-delay: 1.2s;"></span>
+
+          <!-- Subtle floating HUD caption -->
+          <div class="absolute bottom-2 inset-x-4 flex items-center justify-between font-label text-label-sm text-on-surface/80">
+            <span>SCENE_02 // GUARDIAN ON STANDBY</span>
+            <span class="text-primary">#ACTIVE_DEFENSE</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 // OUR STORY + COUNT-UP STATS -->
+    <section class="bg-surface-container-low border-y border-outline py-section px-page-margin">
+      <div class="max-w-[1360px] mx-auto grid grid-cols-12 gap-gutter-xl items-center">
+        <div class="col-span-12 lg:col-span-7 reveal-up">
+          <span class="font-label text-label-md text-primary uppercase block mb-3">02 // WHY WE BUILT THIS</span>
+          <p class="font-body text-headline-md text-on-surface leading-snug text-pretty">
+            Most security tools assume you already have a SOC team. We built <span class="text-secondary">SENTRY</span> so anyone can spot their top 3 risks in under two minutes and lock in 7 proven shields.
+          </p>
+        </div>
+        <div class="col-span-12 lg:col-span-5 grid grid-cols-3 gap-4 reveal-up">
+          <div class="rounded-md border border-outline bg-surface p-4 text-center">
+            <p class="font-headline text-headline-lg text-primary tabular-nums">8</p>
+            <p class="font-label text-label-sm text-on-surface mt-1">ATTACKS</p>
+          </div>
+          <div class="rounded-md border border-outline bg-surface p-4 text-center">
+            <p class="font-headline text-headline-lg text-secondary tabular-nums">7</p>
+            <p class="font-label text-label-sm text-on-surface mt-1">SHIELDS</p>
+          </div>
+          <div class="rounded-md border border-outline bg-surface p-4 text-center">
+            <p class="font-headline text-headline-lg text-tertiary tabular-nums">80%</p>
+            <p class="font-label text-label-sm text-on-surface mt-1">MAX GUARD</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 // WHAT INSPIRES US (CREAM BAND + ICON DOCK SWITCHER) -->
+    <section class="bg-surface-cream text-on-surface-cream py-section px-page-margin">
+      <div class="max-w-[1360px] mx-auto flex flex-col gap-8">
+        <div class="flex items-center justify-between border-b border-outline pb-4">
+          <h2 class="font-headline text-headline-lg uppercase text-on-surface-cream">03 // WHAT INSPIRES US</h2>
+          <span id="insp-counter" class="font-label text-label-md text-on-surface-cream">01 / 05</span>
+        </div>
+
+        <!-- Active Inspiration Poster Card -->
+        <div id="insp-card" class="rounded-xl border border-outline bg-surface text-on-surface p-8 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+          <div class="md:col-span-7 flex flex-col gap-4">
+            <span id="insp-tag" class="font-label text-label-md text-primary uppercase">#001 // INSPIRATION</span>
+            <h3 id="insp-title" class="font-headline text-display-lg uppercase text-secondary">HACKER CULTURE</h3>
+            <p id="insp-desc" class="font-body text-body-lg text-on-surface-container max-w-prose">
+              Curiosity, ethical tinkering, and demystifying how systems actually break—turned into plain-English prevention for everyone.
+            </p>
+          </div>
+          <div class="md:col-span-5 flex items-center justify-center">
+            <div class="w-48 h-48 rounded-full border-2 border-primary bg-surface-container-low flex items-center justify-center">
+              <span id="insp-icon" class="material-symbols-outlined text-primary text-6xl">terminal</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Icon Dock Switcher (REF-08 style) -->
+        <div class="grid grid-cols-5 gap-3" role="tablist" aria-label="Inspirations">
+          <button type="button" data-insp="0" class="insp-tab rounded-lg border-2 border-on-surface-cream bg-surface text-secondary py-3 px-4 flex flex-col items-center gap-1 font-label text-label-sm uppercase">
+            <span class="material-symbols-outlined">terminal</span>
+            <span>Hacker Culture</span>
+          </button>
+          <button type="button" data-insp="1" class="insp-tab rounded-lg border border-outline bg-surface-cream text-on-surface-cream py-3 px-4 flex flex-col items-center gap-1 font-label text-label-sm uppercase hover:bg-surface hover:text-on-surface transition-colors">
+            <span class="material-symbols-outlined">sports_esports</span>
+            <span>Indie Games</span>
+          </button>
+          <button type="button" data-insp="2" class="insp-tab rounded-lg border border-outline bg-surface-cream text-on-surface-cream py-3 px-4 flex flex-col items-center gap-1 font-label text-label-sm uppercase hover:bg-surface hover:text-on-surface transition-colors">
+            <span class="material-symbols-outlined">computer</span>
+            <span>Retro Terminals</span>
+          </button>
+          <button type="button" data-insp="3" class="insp-tab rounded-lg border border-outline bg-surface-cream text-on-surface-cream py-3 px-4 flex flex-col items-center gap-1 font-label text-label-sm uppercase hover:bg-surface hover:text-on-surface transition-colors">
+            <span class="material-symbols-outlined">science</span>
+            <span>Sci-Fi Labs</span>
+          </button>
+          <button type="button" data-insp="4" class="insp-tab rounded-lg border border-outline bg-surface-cream text-on-surface-cream py-3 px-4 flex flex-col items-center gap-1 font-label text-label-sm uppercase hover:bg-surface hover:text-on-surface transition-colors">
+            <span class="material-symbols-outlined">public</span>
+            <span>Open Source</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 // PRINCIPLES + WAVEFORM BAND -->
+    <section class="bg-surface py-section px-page-margin">
+      <div class="max-w-[1360px] mx-auto flex flex-col gap-10">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+          <div class="reveal-up rounded-lg border border-outline bg-surface-container-low p-6 flex flex-col gap-3">
+            <span class="font-label text-label-md text-secondary">01 // CLARITY OVER FEAR</span>
+            <h3 class="font-title text-title-lg text-on-surface">No Doomscrolling</h3>
+            <p class="font-body text-body-md text-on-surface-container">We show the 3 threats that matter to your setup and the exact 7 habits that reduce them.</p>
+          </div>
+          <div class="reveal-up rounded-lg border border-outline bg-surface-container-low p-6 flex flex-col gap-3">
+            <span class="font-label text-label-md text-primary">02 // HONEST MATH</span>
+            <h3 class="font-title text-title-lg text-on-surface">Transparent Heuristics</h3>
+            <p class="font-body text-body-md text-on-surface-container">Protection % is a heuristic from security best practices, not learned from the dataset.</p>
+          </div>
+          <div class="reveal-up rounded-lg border border-outline bg-surface-container-low p-6 flex flex-col gap-3">
+            <span class="font-label text-label-md text-tertiary">03 // BUILT FOR SPEED</span>
+            <h3 class="font-title text-title-lg text-on-surface">2-Minute Action</h3>
+            <p class="font-body text-body-md text-on-surface-container">Designed for students, freelancers, and small businesses who need answers now.</p>
+          </div>
+        </div>
+
+        <!-- Glowing Waveform Banner -->
+        <div class="rounded-xl border border-primary bg-surface-container-low p-8 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div>
+            <span class="font-label text-label-sm text-primary uppercase">SIGNAL // DEFENSE WITH PURPOSE</span>
+            <h3 class="font-accent italic text-headline-lg text-secondary mt-1">SECURITY THAT FEELS HUMAN.</h3>
+          </div>
+          <div class="flex items-center gap-2 h-12" aria-hidden="true">
+            <span class="anim-wave w-2 h-6 bg-primary rounded-full"></span>
+            <span class="anim-wave w-2 h-10 bg-secondary rounded-full" style="animation-delay: 0.2s;"></span>
+            <span class="anim-wave w-2 h-8 bg-primary rounded-full" style="animation-delay: 0.4s;"></span>
+            <span class="anim-wave w-2 h-12 bg-secondary rounded-full" style="animation-delay: 0.6s;"></span>
+            <span class="anim-wave w-2 h-6 bg-primary rounded-full" style="animation-delay: 0.8s;"></span>
+            <span class="anim-wave w-2 h-9 bg-secondary rounded-full" style="animation-delay: 1s;"></span>
+          </div>
+          <a href="#agent" class="inline-flex items-center gap-2 rounded-full bg-secondary text-on-secondary px-6 py-3 font-label text-label-md uppercase">
+            <span>ENTER AGENT ↗</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </section>
+    <section id="agent" class="border-b border-outline-variant">
+    <!-- 01 // CINEMATIC GATEWAY HERO (REF-09 + FluxLines) -->
+    <section class="relative overflow-hidden px-page-margin pt-10 pb-20 max-w-[1360px] mx-auto">
+      <div id="hero-gateway-box" class="rounded-xl border border-outline bg-surface overflow-hidden relative min-h-[540px] grid grid-cols-12 items-center">
+        <!-- Subtle Base Atmospheric Glow -->
+        <div class="absolute inset-0 bg-gradient-to-br from-surface via-surface-container-low/60 to-surface pointer-events-none"></div>
+
+        <!-- Right-Hand Recolored SENTRY Character (Seamless Edge Blend) -->
+        <div class="hidden lg:block absolute inset-y-0 right-0 w-[64%] pointer-events-none select-none z-[2]" style="-webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.85) 28%, black 58%, rgba(0,0,0,0.7) 92%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%); -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.85) 28%, black 58%, rgba(0,0,0,0.7) 92%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%); mask-composite: intersect;">
+          <img src="/static/img/gateway-sentry.webp" class="cyber-green-img w-full h-full object-cover" loading="lazy" decoding="async" alt="Recolored hooded SENTRY sentinel with glowing green pixel visor eyes among bioluminescent green flora" class="w-full h-full object-cover object-center opacity-95">
+          <div class="absolute inset-0 bg-gradient-to-r from-surface via-surface/35 to-transparent"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-surface/90 via-transparent to-surface/60"></div>
+        </div>
+
+        <!-- FluxLines WebGL2 Animation (Hero Section Only) -->
+        <div id="flux-lines-hero" class="flux-lines-container z-[5]">
+          <canvas id="flux-lines-canvas" class="flux-lines-canvas" aria-hidden="true"></canvas>
+        </div>
+
+        <!-- Drifting HUD Chips [LOOP] -->
+        <div class="anim-hud hidden lg:flex items-center gap-2 absolute top-6 right-6 z-10 rounded-full border border-primary bg-surface/85 px-4 py-1.5 font-label text-label-sm text-primary">
+          <span class="w-2 h-2 rounded-full bg-primary"></span>
+          <span>AGENT_SENTRY // STATUS: READY</span>
+        </div>
+
+        <!-- Foreground Gateway Copy & CTA -->
+        <div class="relative z-10 col-span-12 lg:col-span-6 p-10 md:p-14 flex flex-col gap-6">
+          <span class="font-label text-label-md text-primary uppercase">03 / 05 // CYBER LAB GATEWAY</span>
+          <h1 class="font-headline text-display-xl uppercase text-on-surface">
+            MEET <span class="font-accent italic text-secondary">SENTRY</span><span class="text-primary">.</span>
+          </h1>
+          <p class="font-body text-body-lg text-on-surface max-w-lg">
+            Tell it your setup. It finds your top 3 threats. You tick 7 shields.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-5 pt-2">
+            <button type="button" data-launch-portal class="anim-ring inline-flex items-center gap-3 rounded-full bg-secondary text-on-secondary px-9 py-5 font-label text-label-lg uppercase tracking-wider transition-transform duration-micro hover:scale-105 focus-visible:outline-2 focus-visible:outline-primary">
+              <span>ENTER AGENT ↗</span>
+            </button>
+            <a href="#map" class="font-label text-label-md uppercase text-on-surface hover:text-primary underline underline-offset-4">
+              See how it works →
+            </a>
+          </div>
+          <p class="font-label text-label-sm text-on-surface/75">
+            Opens the live SENTRY advisor powered by FastAPI + model.pkl.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 // 3 ANIMATED PREVIEW MOCKUPS -->
+    <section class="bg-surface-cream text-on-surface-cream py-section px-page-margin">
+      <div class="max-w-[1360px] mx-auto flex flex-col gap-10">
+        <div class="flex items-center justify-between border-b border-outline pb-4">
+          <h2 class="font-headline text-headline-lg uppercase text-on-surface-cream">02 // INSIDE THE STREAMLIT AGENT</h2>
+          <span class="font-label text-label-md text-on-surface-cream">3-STEP FLOW</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+          <!-- Preview 1 -->
+          <article class="reveal-up rounded-lg border border-outline bg-surface text-on-surface p-6 flex flex-col gap-4 h-full">
+            <div class="flex items-center justify-between border-b border-outline-variant pb-3">
+              <span class="font-label text-label-md text-primary">01 // YOUR SETUP</span>
+              <span class="material-symbols-outlined text-primary">tune</span>
+            </div>
+            <h3 class="font-title text-title-lg text-on-surface">Profile Snapshot</h3>
+            <div class="rounded border border-outline-variant bg-surface-container-low p-4 flex flex-col gap-2 font-label text-label-sm">
+              <div class="flex justify-between"><span class="text-on-surface/75">ROLE:</span><span class="text-secondary">Employee</span></div>
+              <div class="flex justify-between"><span class="text-on-surface/75">ASSET:</span><span class="text-on-surface">Cloud &amp; Accounts</span></div>
+              <div class="flex justify-between"><span class="text-on-surface/75">TOOL:</span><span class="text-primary">Basic Antivirus</span></div>
+            </div>
+          </article>
+
+          <!-- Preview 2 -->
+          <article class="reveal-up rounded-lg border border-outline bg-surface text-on-surface p-6 flex flex-col gap-4 h-full">
+            <div class="flex items-center justify-between border-b border-outline-variant pb-3">
+              <span class="font-label text-label-md text-secondary">02 // TOP 3 ATTACKS</span>
+              <span class="material-symbols-outlined text-secondary">warning</span>
+            </div>
+            <h3 class="font-title text-title-lg text-on-surface">Ranked Threat Vectors</h3>
+            <div class="rounded border border-outline-variant bg-surface-container-low p-4 flex flex-col gap-2 font-label text-label-sm">
+              <div class="flex justify-between"><span class="text-error">#1 Phishing</span><span class="text-error tabular-nums">HIGH</span></div>
+              <div class="flex justify-between"><span class="text-tertiary">#2 Brute Force</span><span class="text-tertiary tabular-nums">ELEVATED</span></div>
+              <div class="flex justify-between"><span class="text-primary">#3 Ransomware</span><span class="text-primary tabular-nums">MODERATE</span></div>
+            </div>
+          </article>
+
+          <!-- Preview 3 -->
+          <article class="reveal-up rounded-lg border border-outline bg-surface text-on-surface p-6 flex flex-col gap-4 h-full">
+            <div class="flex items-center justify-between border-b border-outline-variant pb-3">
+              <span class="font-label text-label-md text-primary">03 // LIVE RISK METER</span>
+              <span class="material-symbols-outlined text-primary">verified_user</span>
+            </div>
+            <h3 class="font-title text-title-lg text-on-surface">7 Precautions → 80%</h3>
+            <div class="rounded border border-outline-variant bg-surface-container-low p-4 flex flex-col gap-3">
+              <div class="flex justify-between font-label text-label-sm">
+                <span>PROTECTION</span>
+                <span class="text-primary tabular-nums">0% → 80%</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-surface-container overflow-hidden border border-outline">
+                <div class="h-full w-4/5 bg-primary rounded-full"></div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 // INTERACTIVE 7-SHIELD ROW (0% -> 80%) -->
+    <section class="bg-surface-container-low py-section px-page-margin border-t border-outline">
+      <div class="max-w-[1360px] mx-auto flex flex-col gap-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <span class="font-label text-label-md text-primary uppercase">03 // INTERACTIVE PREVIEW</span>
+            <h2 class="font-headline text-headline-lg uppercase text-on-surface mt-1">TICK THE 7 SHIELDS</h2>
+          </div>
+          <div class="flex items-center gap-4">
+            <span class="font-label text-label-md text-on-surface">PROTECTION LEVEL:</span>
+            <span id="shield-pct" class="font-headline text-headline-lg text-secondary tabular-nums">0%</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3" id="shield-grid">
+          <button type="button" data-shield class="shield-btn rounded-lg border border-outline bg-surface p-4 flex flex-col items-start gap-2 text-left transition-colors hover:border-primary">
+            <span class="material-symbols-outlined text-on-surface/60">passkey</span>
+            <span class="font-label text-label-sm text-on-surface">01 // MFA</span>
+          </button>
+          <button type="button" data-shield class="shield-btn rounded-lg border border-outline bg-surface p-4 flex flex-col items-start gap-2 text-left transition-colors hover:border-primary">
+            <span class="material-symbols-outlined text-on-surface/60">system_update_alt</span>
+            <span class="font-label text-label-sm text-on-surface">02 // PATCHING</span>
+          </button>
+          <button type="button" data-shield class="shield-btn rounded-lg border border-outline bg-surface p-4 flex flex-col items-start gap-2 text-left transition-colors hover:border-primary">
+            <span class="material-symbols-outlined text-on-surface/60">security</span>
+            <span class="font-label text-label-sm text-on-surface">03 // AV / EDR</span>
+          </button>
+          <button type="button" data-shield class="shield-btn rounded-lg border border-outline bg-surface p-4 flex flex-col items-start gap-2 text-left transition-colors hover:border-primary">
+            <span class="material-symbols-outlined text-on-surface/60">vpn_lock</span>
+            <span class="font-label text-label-sm text-on-surface">04 // FIREWALL+VPN</span>
+          </button>
+          <button type="button" data-shield class="shield-btn rounded-lg border border-outline bg-surface p-4 flex flex-col items-start gap-2 text-left transition-colors hover:border-primary">
+            <span class="material-symbols-outlined text-on-surface/60">backup</span>
+            <span class="font-label text-label-sm text-on-surface">05 // 3-2-1 BACKUP</span>
+          </button>
+          <button type="button" data-shield class="shield-btn rounded-lg border border-outline bg-surface p-4 flex flex-col items-start gap-2 text-left transition-colors hover:border-primary">
+            <span class="material-symbols-outlined text-on-surface/60">phishing</span>
+            <span class="font-label text-label-sm text-on-surface">06 // ANTI-PHISH</span>
+          </button>
+          <button type="button" data-shield class="shield-btn rounded-lg border border-outline bg-surface p-4 flex flex-col items-start gap-2 text-left transition-colors hover:border-primary">
+            <span class="material-symbols-outlined text-on-surface/60">password</span>
+            <span class="font-label text-label-sm text-on-surface">07 // PASS MGR</span>
+          </button>
+        </div>
+
+        <p class="font-label text-label-sm text-primary">
+          Protection % is a heuristic from security best practices, not learned from the dataset.
+        </p>
+      </div>
+    </section>
+  </section>
+    <section id="map" class="border-b border-outline-variant">
+  <main class="min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- 01 // WINDING WORKFLOW MAP (Adapted from reference in Bastion tokens) -->
+    <section class="relative overflow-hidden px-page-margin pt-12 pb-16 max-w-[1360px] mx-auto">
+      <!-- Top Editorial Header (Left Title + Right Summary) -->
+      <div class="grid grid-cols-12 gap-gutter-lg items-end mb-8 relative z-20">
+        <div class="col-span-12 lg:col-span-8">
+          <span class="font-label text-label-md text-primary uppercase block mb-2">04 / 05 // SYSTEM WORKFLOW MAP</span>
+          <h1 class="font-headline text-display-xl uppercase text-on-surface text-balance">
+            FIVE STEPS, THEN<br>STEADY <span class="font-accent italic text-secondary">GUARD</span><span class="text-primary">.</span>
+          </h1>
+        </div>
+        <div class="col-span-12 lg:col-span-4 lg:pb-2">
+          <p class="font-body text-body-md text-on-surface-container">
+            We take your 30-second setup profile, score 8 real attack vectors, and lock in 7 practical shields for up to 80% protection.
+          </p>
+        </div>
+      </div>
+
+      <!-- Decorative Curled Cyber-Tape Ribbons (Left & Right Edges, Bastion Lime/Green) -->
+      <svg viewBox="0 0 220 280" class="hidden xl:block pointer-events-none absolute left-0 top-[420px] w-44 h-56 z-10 opacity-90" aria-hidden="true">
+        <path d="M-10,30 C95,10 135,70 75,130 C25,180 140,210 110,255 C85,280 20,260 -10,275" fill="none" stroke="#C6F432" stroke-width="22" stroke-linecap="round"></path>
+        <path d="M-10,30 C95,10 135,70 75,130 C25,180 140,210 110,255 C85,280 20,260 -10,275" fill="none" stroke="#050B07" stroke-width="2" stroke-dasharray="10 14"></path>
+      </svg>
+      <svg viewBox="0 0 240 240" class="hidden xl:block pointer-events-none absolute right-0 top-[210px] w-52 h-52 z-10 opacity-90" aria-hidden="true">
+        <path d="M250,40 C170,80 110,15 80,65 C55,105 135,125 115,85 C100,55 45,95 65,145 C85,195 185,195 250,230" fill="none" stroke="#39FF6A" stroke-width="20" stroke-linecap="round"></path>
+        <path d="M250,40 C170,80 110,15 80,65 C55,105 135,125 115,85 C100,55 45,95 65,145 C85,195 185,195 250,230" fill="none" stroke="#050B07" stroke-width="2" stroke-dasharray="8 12"></path>
+      </svg>
+
+      <!-- Winding Path + 5 Numbered Nodes Canvas -->
+      <div class="relative mx-auto max-w-[1100px] min-h-[980px] z-20">
+        <!-- Continuous Winding SVG Path with Loop & Arrowhead -->
+        <svg viewBox="0 0 1100 980" class="hidden md:block absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="bastionPathGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#C6F432"></stop>
+              <stop offset="35%" stop-color="#39FF6A"></stop>
+              <stop offset="100%" stop-color="#39FF6A" stop-opacity="0.7"></stop>
+            </linearGradient>
+          </defs>
+          <!-- Outer soft glow track -->
+          <path d="M -40,85 C 120,25 320,55 375,145 C 455,275 495,380 420,460 C 345,540 230,485 270,395 C 310,305 495,415 655,545 C 745,620 685,720 610,775 C 520,840 675,925 835,935 C 960,945 1040,955 1140,960" fill="none" stroke="rgba(57,255,106,0.16)" stroke-width="14" stroke-linecap="round"></path>
+          <!-- Crisp main winding line -->
+          <path d="M -40,85 C 120,25 320,55 375,145 C 455,275 495,380 420,460 C 345,540 230,485 270,395 C 310,305 495,415 655,545 C 745,620 685,720 610,775 C 520,840 675,925 835,935 C 960,945 1040,955 1140,960" fill="none" stroke="url(#bastionPathGrad)" stroke-width="3" stroke-linecap="round"></path>
+          <!-- Animated traveling pulse along the path -->
+          <path d="M -40,85 C 120,25 320,55 375,145 C 455,275 495,380 420,460 C 345,540 230,485 270,395 C 310,305 495,415 655,545 C 745,620 685,720 610,775 C 520,840 675,925 835,935 C 960,945 1040,955 1140,960" fill="none" stroke="#C6F432" stroke-width="4" stroke-dasharray="28 140" stroke-linecap="round">
+            <animate attributeName="stroke-dashoffset" from="0" to="-336" dur="6s" repeatCount="indefinite"></animate>
+          </path>
+          <!-- Directional Arrowhead before Node 03 -->
+          <polygon points="602,494 620,515 595,512" fill="#C6F432"></polygon>
+        </svg>
+
+        <!-- NODE 01 (Top-Left Curve, Text Right) -->
+        <div class="relative md:absolute md:left-[375px] md:top-[105px] flex items-start gap-5 mb-8 md:mb-0 max-w-sm">
+          <button type="button" data-step="0" class="map-node shrink-0 w-14 h-14 rounded-full bg-surface-container-low border-2 border-secondary text-secondary font-headline text-title-lg flex items-center justify-center ring-4 ring-surface transition-transform duration-micro hover:scale-110">
+            01
+          </button>
+          <div class="pt-1">
+            <h2 class="font-headline text-headline-lg uppercase text-on-surface">TELL SETUP</h2>
+            <p class="font-body text-body-md text-on-surface-container mt-1">
+              Answer 5 quick inputs in SENTRY: your role, industry, target asset, location, and current security tool.
+            </p>
+          </div>
+        </div>
+
+        <!-- NODE 02 (Middle-Left Above Loop, Text Right) -->
+        <div class="relative md:absolute md:left-[425px] md:top-[305px] flex items-start gap-5 mb-8 md:mb-0 max-w-sm">
+          <button type="button" data-step="1" class="map-node shrink-0 w-14 h-14 rounded-full bg-surface-container-low border-2 border-outline text-primary font-headline text-title-lg flex items-center justify-center ring-4 ring-surface transition-transform duration-micro hover:scale-110 hover:border-primary">
+            02
+          </button>
+          <div class="pt-1">
+            <h2 class="font-headline text-headline-lg uppercase text-on-surface">SCORE 8 ATTACKS</h2>
+            <p class="font-body text-body-md text-on-surface-container mt-1">
+              Our ML pipeline scores 8 cyber-attack vectors and establishes your honest baseline risk (~50% mean).
+            </p>
+          </div>
+        </div>
+
+        <!-- NODE 03 (Middle-Right Below Arrow, Text Left) -->
+        <div class="relative md:absolute md:left-[335px] md:top-[525px] flex flex-row-reverse md:flex-row items-start gap-5 mb-8 md:mb-0 max-w-sm md:text-right">
+          <div class="pt-1">
+            <h2 class="font-headline text-headline-lg uppercase text-on-surface">RANK TOP 3</h2>
+            <p class="font-body text-body-md text-on-surface-container mt-1">
+              Domain-weighted +0.20 expert boost surfaces the top 3 threats tailored to your exact setup.
+            </p>
+          </div>
+          <button type="button" data-step="2" class="map-node shrink-0 w-14 h-14 rounded-full bg-surface-container-low border-2 border-outline text-primary font-headline text-title-lg flex items-center justify-center ring-4 ring-surface transition-transform duration-micro hover:scale-110 hover:border-primary">
+            03
+          </button>
+        </div>
+
+        <!-- NODE 04 (Lower-Center Curve, Text Left) -->
+        <div class="relative md:absolute md:left-[265px] md:top-[735px] flex flex-row-reverse md:flex-row items-start gap-5 mb-8 md:mb-0 max-w-sm md:text-right">
+          <div class="pt-1">
+            <h2 class="font-headline text-headline-lg uppercase text-on-surface">TICK 7 SHIELDS</h2>
+            <p class="font-body text-body-md text-on-surface-container mt-1">
+              Toggle MFA, auto-patching, AV/EDR, firewall + VPN, 3-2-1 backups, anti-phish, and password manager.
+            </p>
+          </div>
+          <button type="button" data-step="3" class="map-node shrink-0 w-14 h-14 rounded-full bg-surface-container-low border-2 border-outline text-primary font-headline text-title-lg flex items-center justify-center ring-4 ring-surface transition-transform duration-micro hover:scale-110 hover:border-primary">
+            04
+          </button>
+        </div>
+
+        <!-- NODE 05 (Bottom-Right Exit Curve, Text Right) -->
+        <div class="relative md:absolute md:left-[750px] md:top-[825px] flex items-start gap-5 mb-8 md:mb-0 max-w-xs">
+          <button type="button" data-step="4" class="map-node shrink-0 w-14 h-14 rounded-full bg-surface-container-low border-2 border-outline text-secondary font-headline text-title-lg flex items-center justify-center ring-4 ring-surface transition-transform duration-micro hover:scale-110 hover:border-primary">
+            05
+          </button>
+          <div class="pt-1">
+            <h2 class="font-headline text-headline-lg uppercase text-secondary">80% GUARD</h2>
+            <p class="font-body text-body-md text-on-surface-container mt-1">
+              Watch your protection climb live to 80% as risk drops.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Active Node Detail Panel -->
+      <div class="mt-8 rounded-xl border border-primary bg-surface-container-low p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative z-20">
+        <div class="flex flex-col gap-2 max-w-2xl">
+          <div class="flex items-center gap-4">
+            <span id="detail-badge" class="font-label text-label-md text-primary uppercase">ACTIVE NODE // 01</span>
+            <span id="map-progress" class="font-label text-label-sm text-secondary">STEP 01 / 05</span>
+          </div>
+          <h3 id="detail-title" class="font-headline text-headline-lg text-secondary uppercase">YOU TELL YOUR SETUP</h3>
+          <p id="detail-desc" class="font-body text-body-lg text-on-surface">
+            Answer 5 quick questions in SENTRY: your role, industry, what you want to protect, location, and your current main security tool.
+          </p>
+          <p class="font-label text-label-sm text-primary mt-1">
+            Protection % is a heuristic from security best practices, not learned from the dataset.
+          </p>
+        </div>
+        <a href="#agent" class="inline-flex items-center gap-2 rounded-full bg-secondary text-on-secondary px-7 py-4 font-label text-label-lg uppercase shrink-0 transition-transform duration-micro hover:scale-105">
           <span>ENTER AGENT ↗</span>
         </a>
       </div>
-      <div class="flex flex-wrap items-center justify-between gap-4 border-t border-outline-variant pt-6 font-label text-label-sm text-on-surface">
-        <span>© 2026 BASTION — TRIGON 2.0 DOOMSDAY DATA HACKATHON</span>
-        <div class="flex items-center gap-6">
-          <a href="/" class="hover:text-primary">HOME</a>
-          <a href="/about" class="hover:text-primary">ABOUT</a>
-          <a href="/gateway" class="hover:text-primary">AGENT</a>
-          <a href="/workflow" class="hover:text-primary">MAP</a>
-          <a href="/contact" class="hover:text-primary">CONTACT</a>
+    </section>
+
+    <!-- 03 // FAQ ACCORDION (CREAM BAND) -->
+    <section class="bg-surface-cream text-on-surface-cream py-section px-page-margin">
+      <div class="max-w-[1360px] mx-auto flex flex-col gap-8">
+        <h2 class="font-headline text-headline-lg uppercase text-on-surface-cream">03 // FREQUENTLY ASKED</h2>
+        <div class="flex flex-col gap-3">
+          <details open class="rounded-lg border border-outline bg-surface text-on-surface p-5">
+            <summary class="font-title text-title-md cursor-pointer flex items-center justify-between">
+              <span>Why is max protection capped at 80%?</span>
+              <span class="font-label text-primary">+</span>
+            </summary>
+            <p class="font-body text-body-md text-on-surface-container mt-3">
+              No system is 100% unhackable. Capping at 80% keeps expectations honest. Protection % is a heuristic from security best practices, not learned from the dataset.
+            </p>
+          </details>
+          <details class="rounded-lg border border-outline bg-surface text-on-surface p-5">
+            <summary class="font-title text-title-md cursor-pointer flex items-center justify-between">
+              <span>Where does the real SENTRY agent run?</span>
+              <span class="font-label text-primary">+</span>
+            </summary>
+            <p class="font-body text-body-md text-on-surface-container mt-3">
+              This 5-page site is the animated showcase. Clicking &#34;ENTER AGENT ↗&#34; launches the separate Streamlit SENTRY application.
+            </p>
+          </details>
+          <details class="rounded-lg border border-outline bg-surface text-on-surface p-5">
+            <summary class="font-title text-title-md cursor-pointer flex items-center justify-between">
+              <span>What are the 7 precautions?</span>
+              <span class="font-label text-primary">+</span>
+            </summary>
+            <p class="font-body text-body-md text-on-surface-container mt-3">
+              MFA, OS &amp; app patching, antivirus/EDR, firewall + VPN, 3-2-1 backups, phishing awareness, and a password manager.
+            </p>
+          </details>
         </div>
       </div>
+    </section>
+  </section>
+    <section id="contact">
+    <!-- 01 // CONTACT HERO + FORM -->
+    <section class="relative overflow-hidden px-page-margin pt-12 pb-20 max-w-[1360px] mx-auto">
+      <!-- Expanding Concentric Ripples [LOOP] -->
+      <div aria-hidden="true" class="anim-ripple pointer-events-none absolute -right-24 top-8 w-96 h-96 rounded-full border border-primary/40"></div>
+      <div aria-hidden="true" class="anim-ripple pointer-events-none absolute -right-24 top-8 w-96 h-96 rounded-full border border-secondary/30" style="animation-delay: 1.8s;"></div>
+
+      <div class="grid grid-cols-12 gap-gutter-xl items-start">
+        <!-- Left Info Column -->
+        <div class="col-span-12 lg:col-span-5 flex flex-col gap-6">
+          <span class="font-label text-label-md text-primary uppercase">05 / 05 // CONTACT TEAM BASTION</span>
+          <h1 class="font-headline text-display-xl uppercase text-on-surface text-balance">
+            LET&#39;S CREATE <span class="font-accent italic text-secondary">SAFER</span> TECH<span class="text-primary">.</span>
+          </h1>
+          <p class="font-body text-body-lg text-on-surface-container">
+            Questions about Bastion, SENTRY, or our TRIGON 2.0 Doomsday Data Hackathon submission? Drop us a line.
+          </p>
+          <span class="font-hand text-title-lg text-tertiary">We reply within 24h →</span>
+
+          <div class="rounded-lg border border-outline bg-surface-container-low p-6 flex flex-col gap-4 mt-2">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-primary">mail</span>
+              <span class="font-label text-label-md text-on-surface">TODO: team-email@example.com</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-secondary">trophy</span>
+              <span class="font-label text-label-md text-on-surface">TRIGON 2.0 Doomsday Data Hackathon</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-tertiary">schedule</span>
+              <span class="font-label text-label-md text-on-surface">TODO: Team Hours</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Interactive Form Card -->
+        <div class="col-span-12 lg:col-span-7">
+          <form id="contact-form" class="rounded-xl border border-outline bg-surface-container-low p-8 flex flex-col gap-6">
+            <div class="flex items-center justify-between border-b border-outline-variant pb-4">
+              <span class="font-label text-label-md text-primary uppercase">SYS_05 // INQUIRY TERMINAL</span>
+              <span class="font-label text-label-sm text-secondary">STATUS: ONLINE</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- COMPONENT: input-field-text -->
+              <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-2">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-primary uppercase">&gt; YOUR NAME</span>
+                <input required type="text" placeholder="Alex Rivera" class="w-full rounded border border-outline bg-surface px-4 py-3 font-body text-body-md text-on-surface placeholder:text-on-surface/50 focus:border-primary focus:ring-1 focus:ring-primary">
+              </label>
+
+              <label class="flex flex-col gap-2">
+                <span class="font-label text-label-md text-primary uppercase">&gt; EMAIL ADDRESS</span>
+                <input required type="email" placeholder="alex@team.org" class="w-full rounded border border-outline bg-surface px-4 py-3 font-body text-body-md text-on-surface placeholder:text-on-surface/50 focus:border-primary focus:ring-1 focus:ring-primary">
+              </label>
+            </div>
+
+            <label class="flex flex-col gap-2">
+              <span class="font-label text-label-md text-primary uppercase">&gt; TOPIC</span>
+              <select class="w-full rounded border border-outline bg-surface px-4 py-3 font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+                <option>Hackathon Feedback</option>
+                <option>SENTRY AI Agent Question</option>
+                <option>Small Business / Student Pilot</option>
+              </select>
+            </label>
+
+            <label class="flex flex-col gap-2">
+              <span class="font-label text-label-md text-primary uppercase">&gt; MESSAGE</span>
+              <textarea required rows="4" placeholder="Tell us what you&#39;re protecting or building..." class="w-full rounded border border-outline bg-surface px-4 py-3 font-body text-body-md text-on-surface placeholder:text-on-surface/50 focus:border-primary focus:ring-1 focus:ring-primary"></textarea>
+            </label>
+
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <button id="submit-btn" type="submit" class="inline-flex items-center gap-2 rounded-full bg-secondary text-on-secondary px-8 py-4 font-label text-label-lg uppercase tracking-wider transition-transform duration-micro hover:scale-105">
+                <span>SEND MESSAGE →</span>
+              </button>
+              <span id="form-status" hidden class="font-label text-label-md text-primary flex items-center gap-2">
+                <span class="material-symbols-outlined">check_circle</span>
+                <span>Message received! (Demo mode)</span>
+              </span>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 // BIG CTA BAND (CREAM) -->
+    <section class="bg-surface-cream text-on-surface-cream py-section px-page-margin">
+      <div class="max-w-[1360px] mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div>
+          <span class="font-label text-label-md uppercase text-on-surface-cream block mb-2">SKIP THE WAIT</span>
+          <h2 class="font-headline text-display-lg uppercase text-on-surface-cream">OR START WITH SENTRY NOW.</h2>
+        </div>
+        <a href="#agent" class="inline-flex items-center gap-2 rounded-full bg-surface text-primary px-8 py-4 font-label text-label-lg uppercase">
+          <span>ENTER AGENT ↗</span>
+        </a>
+      </div>
+    </section>
+  </section>
+  </main>
+
+  <footer class="border-t border-outline-variant bg-surface-container-low py-10 px-page-margin">
+    <div class="max-w-[1360px] mx-auto flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+        <span class="font-headline text-title-md text-on-surface uppercase">BASTION // SENTRY AI</span>
+      </div>
+      <p class="font-label text-label-sm text-on-surface-container">
+        Protection % is a heuristic from security best practices, not learned from the dataset.
+      </p>
+      <p class="font-label text-label-sm text-on-surface-container">© 2026 BASTION — TRIGON 2.0 DOOMSDAY DATA HACKATHON</p>
     </div>
   </footer>
 
@@ -1075,10 +1679,318 @@ void main() {
       raf = requestAnimationFrame(frame);
     })();
   </script>
+  <script>
+    (function () {
+      var reveals = document.querySelectorAll('.reveal-up');
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); } });
+        }, { threshold: 0.12 });
+        reveals.forEach(function (el) { io.observe(el); });
+      } else { reveals.forEach(function (el) { el.classList.add('is-visible'); }); }
 
+      var portal = document.getElementById('agent-portal');
+      var circle = document.getElementById('portal-circle');
+      var portalTimer = null;
+      document.querySelectorAll('[data-launch-portal]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          portal.hidden = false;
+          circle.classList.remove('anim-portal');
+          void circle.offsetWidth;
+          circle.classList.add('anim-portal');
+          clearTimeout(portalTimer);
+          portalTimer = setTimeout(function () { window.location.href = '/app'; }, 800);
+        });
+      });
+      document.getElementById('close-portal').addEventListener('click', function () {
+        clearTimeout(portalTimer);
+        portal.hidden = true;
+      });
+
+      var shields = document.querySelectorAll('[data-shield]');
+      var pctEl = document.getElementById('shield-pct');
+      shields.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          btn.classList.toggle('border-primary');
+          btn.classList.toggle('bg-surface-container');
+          btn.classList.toggle('is-active');
+          var icon = btn.querySelector('.material-symbols-outlined');
+          icon.classList.toggle('text-primary');
+          var activeCount = document.querySelectorAll('[data-shield].is-active').length;
+          var pct = Math.round((activeCount / 7) * 80);
+          pctEl.textContent = pct + '%';
+        });
+      });
+
+      // FluxLines WebGL2 Shader (Hero Section Only)
+      (function initFluxLines() {
+        var container = document.getElementById('flux-lines-hero');
+        var host = document.getElementById('hero-gateway-box');
+        var canvas = document.getElementById('flux-lines-canvas');
+        if (!container || !host || !canvas) return;
+        var gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false });
+        if (!gl) return;
+
+        var MAX_COLORS = 8;
+        var INTRO_SECONDS = 1.8;
+        var VERTEX = '#version 300 es\nin vec2 aPosition;\nvoid main() { gl_Position = vec4(aPosition, 0.0, 1.0); }';
+        var FIELD = [
+          'float hash(vec3 p3) { p3 = fract(p3 * 0.1031); p3 += dot(p3, p3.zyx + 33.33); return fract((p3.x + p3.y) * p3.z); }',
+          'float smin(float a, float b, float k) { float r = exp2(-a / k) + exp2(-b / k); return -k * log2(r); }',
+          'float sinlerp(float a, float b, float w) { return mix(a, b, (sin(w * 3.14159265 - 3.14159265 / 2.0) + 1.0) / 2.0); }',
+          'float vn(vec2 p, float s, float seed) {',
+          '  vec2 cellp = floor(p / s); vec2 relp = mod(p, s);',
+          '  float g1 = hash(vec3(cellp, seed)); float g2 = hash(vec3(cellp.x + 1.0, cellp.y, seed));',
+          '  float g3 = hash(vec3(cellp.x + 1.0, cellp.y + 1.0, seed)); float g4 = hash(vec3(cellp.x, cellp.y + 1.0, seed));',
+          '  float bx = sinlerp(g1, g2, relp.x / s); float tx = sinlerp(g4, g3, relp.x / s);',
+          '  return sinlerp(bx, tx, relp.y / s);',
+          '}',
+          'float dbn(vec2 p, float s, float seed) {',
+          '  float o = s / 2.0;',
+          '  float n0 = vn(p, s, seed); float n1 = vn(p + vec2(o, o), s, seed + 0.1);',
+          '  float n2 = vn(p + vec2(-o, o), s, seed + 0.2); float n3 = vn(p + vec2(o, -o), s, seed + 0.3);',
+          '  float n4 = vn(p + vec2(-o, -o), s, seed + 0.4);',
+          '  return (2.0 * n0 + 1.5 * n1 + 1.25 * n2 + 1.125 * n3 + n4) / 7.0;',
+          '}'
+        ].join('\n');
+        var FRAGMENT = [
+          '#version 300 es',
+          'precision highp float;',
+          'precision highp int;',
+          'uniform vec2 uResolution; uniform float uTime; uniform vec2 uFlow; uniform float uSpeed;',
+          'uniform float uScale; uniform float uTurbulence; uniform float uFluidity; uniform float uRimWidth;',
+          'uniform float uSharpness; uniform float uShimmer; uniform float uGlow; uniform float uLine;',
+          'uniform float uMaxHalf; uniform vec3 uColors[' + MAX_COLORS + ']; uniform int uColorCount;',
+          'uniform vec4 uMagnet; uniform vec4 uSwirl; uniform float uReveal; uniform float uLight;',
+          'uniform float uOpaque; uniform vec3 uBackground; uniform float uOpacity;',
+          'out vec4 outColor;',
+          FIELD,
+          'vec3 palette(float h) {',
+          '  float x = clamp(h, 0.0, 1.0) * float(uColorCount - 1);',
+          '  int i = int(floor(x)); int j = min(i + 1, uColorCount - 1);',
+          '  return mix(uColors[i], uColors[j], smoothstep(0.0, 1.0, x - float(i)));',
+          '}',
+          'void main() {',
+          '  float ref = 700.0 / max(uScale, 0.05);',
+          '  vec2 frag = gl_FragCoord.xy;',
+          '  vec2 toMagnet = (frag - uMagnet.xy) / uResolution.y;',
+          '  float pull = uMagnet.z * exp(-dot(toMagnet, toMagnet) / (uMagnet.w * uMagnet.w));',
+          '  if (pull > 0.001) { float angle = pull * 0.55; float c = cos(angle); float s = sin(angle); frag = uMagnet.xy + mat2(c, s, -s, c) * (frag - uMagnet.xy); }',
+          '  if (uSwirl.w > 0.0) { vec2 d = frag - uSwirl.xy; float reach = uSwirl.z; float angle = uSwirl.w * exp(-dot(d, d) / (reach * reach)); float c = cos(angle); float s = sin(angle); frag = uSwirl.xy + mat2(c, s, -s, c) * d; }',
+          '  vec2 p = frag / uResolution.y * ref;',
+          '  float spd = 200.0 * uSpeed; float t = uTime; vec2 dir = uFlow; vec2 perp = vec2(-dir.y, dir.x);',
+          '  float distort1 = vn(p + perp * (t * spd), 60.0, 10.0) * 50.0 * uTurbulence;',
+          '  float distort2 = vn(p - perp * (t * spd), 120.0, 15.0) * 100.0 * uTurbulence;',
+          '  float peaks = dbn(p + distort1 + dir * (t * spd * 0.5), 40.0, 1.0);',
+          '  float peaks2 = dbn(p + distort2 - dir * (t * spd * 0.5), 40.0, 0.0);',
+          '  float field = smin(peaks, peaks2, max(uFluidity, 0.001));',
+          '  float slope = length(vec2(dFdx(field), dFdy(field)));',
+          '  float gap = abs(field - 0.4); float pixels = gap / max(slope, 1e-6);',
+          '  float halfBand = max(uRimWidth, 0.001) * 0.5;',
+          '  float across = max(gap / halfBand, pixels / uMaxHalf);',
+          '  float band = 5.0 * uRimWidth * (1.0 - across);',
+          '  float reveal = smoothstep(0.2, 0.85, pull);',
+          '  float shimmer = vn(p + dir * (t * spd * 0.5), 60.0, 12.0) * uShimmer * (1.0 - reveal * 0.75);',
+          '  float lit = clamp(band - shimmer, 0.0, 1.0);',
+          '  float glow = pow(lit, uSharpness) * uGlow * (1.0 + reveal * 0.25);',
+          '  float core = uLine > 0.0 ? smoothstep(uLine + 0.75, uLine - 0.75, pixels) * max(smoothstep(0.08, 0.6, glow), reveal) : 0.0;',
+          '  float shine = clamp(glow, 0.0, 1.0); float energy = max(shine * shine, core * 0.85) * uReveal;',
+          '  float h = clamp(0.5 + (peaks - peaks2) * 0.8, 0.0, 1.0);',
+          '  vec3 tint = palette(h);',
+          '  vec3 light = tint * energy * uOpacity;',
+          '  outColor = vec4(light, max(light.r, max(light.g, light.b)));',
+          '}'
+        ].join('\n');
+
+        function compile(type, src) {
+          var sh = gl.createShader(type);
+          if (!sh) return null;
+          gl.shaderSource(sh, src);
+          gl.compileShader(sh);
+          if (gl.getShaderParameter(sh, gl.COMPILE_STATUS)) return sh;
+          gl.deleteShader(sh);
+          return null;
+        }
+        var vs = compile(gl.VERTEX_SHADER, VERTEX);
+        var fs = compile(gl.FRAGMENT_SHADER, FRAGMENT);
+        var prog = gl.createProgram();
+        if (!vs || !fs || !prog) return;
+        gl.attachShader(prog, vs); gl.attachShader(prog, fs);
+        gl.bindAttribLocation(prog, 0, 'aPosition');
+        gl.linkProgram(prog);
+        gl.deleteShader(vs); gl.deleteShader(fs);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+
+        var u = {};
+        var uCount = gl.getProgramParameter(prog, gl.ACTIVE_UNIFORMS);
+        for (var i = 0; i < uCount; i++) {
+          var info = gl.getActiveUniform(prog, i);
+          if (info) u[info.name.replace('[0]', '')] = gl.getUniformLocation(prog, info.name);
+        }
+
+        var buffer = gl.createBuffer();
+        var vao = gl.createVertexArray();
+        gl.bindVertexArray(vao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(0);
+        gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+        var palette = new Float32Array(MAX_COLORS * 3);
+        var colors = [
+          [0.2235, 1.0, 0.4157], // #39FF6A
+          [0.7765, 0.9569, 0.1961], // #C6F432
+          [0.1216, 0.4784, 0.2275]  // #1F7A3A
+        ];
+        colors.forEach(function (rgb, idx) { palette.set(rgb, idx * 3); });
+
+        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var pointer = { x: 0, y: 0, inside: false };
+        var magnet = { x: 0, y: 0, active: 0 };
+        var swirl = { x: 0, y: 0, age: 10 };
+        var time = 0, reveal = reduce ? 1 : 0, raf = 0, last = 0, visible = true;
+
+        function render() {
+          var ratio = canvas.width / Math.max(1, container.clientWidth);
+          var intro = Math.min(1, reveal);
+          gl.viewport(0, 0, canvas.width, canvas.height);
+          gl.useProgram(prog);
+          gl.bindVertexArray(vao);
+          gl.uniform2f(u.uResolution, canvas.width, canvas.height);
+          gl.uniform1f(u.uTime, time);
+          gl.uniform2f(u.uFlow, 0, -1);
+          gl.uniform1f(u.uSpeed, 0.5);
+          gl.uniform1f(u.uScale, 1.6);
+          gl.uniform1f(u.uTurbulence, 1.0);
+          gl.uniform1f(u.uFluidity, 0.1);
+          gl.uniform1f(u.uRimWidth, 0.2);
+          gl.uniform1f(u.uSharpness, 2.5);
+          gl.uniform1f(u.uShimmer, 1.5);
+          gl.uniform1f(u.uGlow, 2.0);
+          gl.uniform1f(u.uLine, 1.0 * ratio * 0.5);
+          gl.uniform1f(u.uMaxHalf, 28 * ratio);
+          gl.uniform3fv(u.uColors, palette);
+          gl.uniform1i(u.uColorCount, colors.length);
+          gl.uniform4f(u.uMagnet, magnet.x, magnet.y, magnet.active, 0.35);
+          var age = swirl.age;
+          var twist = 1.9 * Math.min(1, age / 0.23) * Math.exp(-Math.max(0, age - 0.23) * 1.1);
+          gl.uniform4f(u.uSwirl, swirl.x, swirl.y, canvas.height * 0.22 * (1 + age * 0.5), age < 6 ? twist : 0);
+          gl.uniform1f(u.uReveal, intro * intro * (3 - 2 * intro));
+          gl.uniform1f(u.uLight, 0);
+          gl.uniform1f(u.uOpaque, 0);
+          gl.uniform3f(u.uBackground, 0.02, 0.043, 0.027);
+          gl.uniform1f(u.uOpacity, 0.82);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+        }
+
+        function frame(now) {
+          raf = 0;
+          if (!visible || document.hidden) return;
+          var dt = last ? Math.min(0.05, Math.max(0.0005, (now - last) / 1000)) : 1 / 60;
+          last = now;
+          if (!reduce) time += dt;
+          swirl.age += dt;
+          if (!reduce && reveal < 1) reveal = Math.min(1, reveal + dt / INTRO_SECONDS);
+          else reveal = 1;
+          var engaged = pointer.inside;
+          var follow = 1 - Math.exp(-dt / 0.15);
+          if (engaged) {
+            magnet.x += (pointer.x - magnet.x) * follow;
+            magnet.y += (pointer.y - magnet.y) * follow;
+          }
+          var target = engaged ? 1 : 0;
+          magnet.active += (target - magnet.active) * (1 - Math.exp(-dt / 0.3));
+          if (Math.abs(target - magnet.active) < 0.001) magnet.active = target;
+          render();
+          if (!reduce || magnet.active !== target || reveal < 1 || swirl.age < 6) {
+            raf = requestAnimationFrame(frame);
+          } else { last = 0; }
+        }
+
+        function wake() { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame); }
+        function resize() {
+          var w = Math.max(1, container.clientWidth);
+          var h = Math.max(1, container.clientHeight);
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.max(1, Math.round(w * dpr));
+          canvas.height = Math.max(1, Math.round(h * dpr));
+          render(); wake();
+        }
+        function locate(e) {
+          var rect = host.getBoundingClientRect();
+          var x = e.clientX - rect.left;
+          var y = e.clientY - rect.top;
+          var ratio = canvas.width / Math.max(1, rect.width);
+          pointer.inside = x >= 0 && y >= 0 && x <= rect.width && y <= rect.height;
+          pointer.x = x * ratio;
+          pointer.y = (rect.height - y) * ratio;
+        }
+        host.addEventListener('pointermove', function (e) {
+          var was = pointer.inside;
+          locate(e);
+          if (pointer.inside && !was && magnet.active < 0.05) { magnet.x = pointer.x; magnet.y = pointer.y; }
+          wake();
+        }, { passive: true });
+        host.addEventListener('pointerdown', function (e) {
+          locate(e);
+          if (!pointer.inside || reduce) return;
+          swirl.x = pointer.x; swirl.y = pointer.y; swirl.age = 0; wake();
+        }, { passive: true });
+        host.addEventListener('pointerleave', function () { pointer.inside = false; });
+
+        if ('ResizeObserver' in window) new ResizeObserver(resize).observe(container);
+        if ('IntersectionObserver' in window) {
+          new IntersectionObserver(function (entries) {
+            visible = entries.some(function (en) { return en.isIntersecting; });
+            if (visible) { last = 0; wake(); }
+          }).observe(container);
+        }
+        resize();
+      })();
+    })();
+  </script>
+  <script>
+    (function () {
+      var form = document.getElementById('contact-form');
+      var status = document.getElementById('form-status');
+      var btn = document.getElementById('submit-btn');
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        btn.querySelector('span').textContent = 'SENDING...';
+        setTimeout(function () {
+          btn.querySelector('span').textContent = 'SENT ✓';
+          status.hidden = false;
+        }, 450);
+      });
+    })();
+  </script>
+  
+  <script>
+    (function () {
+      var navLinks = document.querySelectorAll('#constant-nav a[data-nav-sec]');
+      var secIds = ['home', 'about', 'agent', 'map', 'contact'];
+      if ('IntersectionObserver' in window) {
+        var navObs = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              var id = entry.target.id;
+              navLinks.forEach(function (a) {
+                a.classList.toggle('nav-active', a.getAttribute('data-nav-sec') === id);
+              });
+            }
+          });
+        }, { threshold: 0.2, rootMargin: '-80px 0px -45% 0px' });
+        secIds.forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) navObs.observe(el);
+        });
+      }
+    })();
+  </script>
 
   <script src="/static/vendor/lenis.min.js" defer></script>
   <script src="/static/vendor/gsap.min.js" defer></script>
   <script src="/static/vendor/ScrollTrigger.min.js" defer></script>
   <script src="/static/js/bastion-motion.js" defer></script>
-</body></html>
+</body>
+</html>
