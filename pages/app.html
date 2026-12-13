@@ -1369,10 +1369,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             group.querySelectorAll('.step-opt').forEach(function (b) {
               b.classList.remove('border-primary', 'bg-surface-container', 'text-primary', 'ring-1', 'ring-primary');
               b.classList.add('border-outline', 'bg-surface-container-low', 'text-on-surface');
-              const txt = b.textContent.replace(/^✓\s*/, '');
+              const bVal = b.getAttribute('data-val') || b.textContent.replace(/^✓\s*/, '');
               const sp = b.querySelector('span:last-child');
-              if (sp && b.querySelector('.material-symbols-outlined')) sp.textContent = txt;
-              else b.textContent = txt;
+              if (sp && b.querySelector('.material-symbols-outlined')) sp.textContent = bVal;
+              else b.textContent = bVal;
             });
             btn.classList.remove('border-outline', 'bg-surface-container-low', 'text-on-surface');
             btn.classList.add('border-primary', 'bg-surface-container', 'text-primary', 'ring-1', 'ring-primary');
